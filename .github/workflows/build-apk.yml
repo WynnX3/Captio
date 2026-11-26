@@ -1,6 +1,6 @@
-# Ruční sestavení ladicí verze APK na GitHubu (Actions → Build debug APK → Run workflow).
+# Ruční sestavení ladicí verze APK na GitHubu (Actions → Build PlayCaptionAI APK).
 # Hotový soubor je pak v dolní části běhu v sekci "Artifacts".
-name: Build debug APK
+name: Build PlayCaptionAI APK
 on:
   workflow_dispatch:
   push:
@@ -20,5 +20,5 @@ jobs:
       - run: bash gradlew :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: PlayCaption-DeepL-debug-apk
+          name: PlayCaptionAI-debug-apk
           path: app/build/outputs/apk/debug/*.apk

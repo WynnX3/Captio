@@ -2,7 +2,7 @@ package cz.titulky.tv
 
 import android.content.Context
 
-/** Jazyky, do kterých TitulkyCZ_Fuki překládá (a ve kterých má prostředí). */
+/** Jazyky, do kterých PlayCaptionAI překládá (a ve kterých má prostředí). */
 data class Jazyk(val kod: String, val nazev: String, val vlajka: String)
 
 object Texty {
@@ -124,15 +124,15 @@ object Texty {
             "3. Active Lecture à distance sur les DEUX comptes PS5 : Paramètres → Système → Application Lecture à distance.\nPasse au DEUXIÈME compte et choisis Associer un appareil. Laisse le code affiché sur la PS5 et saisis ses huit chiffres ici sur le téléphone ou la tablette.\nInutile d'appuyer sur Accueil de la télécommande TV. Si le code expire, génères-en un nouveau.",
             "3. Activa Juego remoto en AMBAS cuentas PS5: Ajustes → Sistema → App Juego remoto.\nCambia a la SEGUNDA cuenta y elige Vincular dispositivo. Deja el código abierto en PS5 e introduce sus ocho cifras aquí en el móvil o tableta.\nNo necesitas pulsar Inicio en el mando de TV. Si caduca, genera un código nuevo.",
             "3. Attiva Riproduzione remota su ENTRAMBI gli account PS5: Impostazioni → Sistema → App Riproduzione remota.\nPassa al SECONDO account e scegli Collega dispositivo. Lascia il codice aperto sulla PS5 e inserisci le otto cifre qui sul telefono o tablet.\nNon serve premere Home sul telecomando TV. Se scade, genera un nuovo codice."),
-        "betaNadpis" to listOf("Ahoj a vítej v TitulkyCZ_Fuki! 👋", "Ahoj a vitaj v TitulkyCZ_Fuki! 👋", "Hallo und willkommen bei TitulkyCZ_Fuki! 👋", "Cześć, witaj w TitulkyCZ_Fuki! 👋", "Salut et bienvenue dans TitulkyCZ_Fuki ! 👋", "¡Hola y bienvenido a TitulkyCZ_Fuki! 👋", "Ciao e benvenuto in TitulkyCZ_Fuki! 👋"),
+        "betaNadpis" to listOf("Ahoj a vítej v PlayCaptionAI! 👋", "Ahoj a vitaj v PlayCaptionAI! 👋", "Hallo und willkommen bei PlayCaptionAI! 👋", "Cześć, witaj w PlayCaptionAI! 👋", "Salut et bienvenue dans PlayCaptionAI ! 👋", "¡Hola y bienvenido a PlayCaptionAI! 👋", "Ciao e benvenuto in PlayCaptionAI! 👋"),
         "betaText" to listOf(
-            "Aplikace je zdarma a ve vývoji (beta), takže občas něco nemusí fungovat.\nProblémy a nápady piš na github.com/jfnukal/TitulkyCZ_Fuki (Issues).",
-            "Aplikácia je zadarmo a vo vývoji (beta), takže občas niečo nemusí fungovať.\nProblémy a nápady píš na github.com/jfnukal/TitulkyCZ_Fuki (Issues).",
-            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/TitulkyCZ_Fuki (Issues).",
-            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/TitulkyCZ_Fuki (Issues).",
-            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/TitulkyCZ_Fuki (Issues).",
-            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/TitulkyCZ_Fuki (Issues).",
-            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/TitulkyCZ_Fuki (Issues)."),
+            "Aplikace je zdarma a ve vývoji (beta), takže občas něco nemusí fungovat.\nProblémy a nápady piš na github.com/jfnukal/PlayCaptionAI (Issues).",
+            "Aplikácia je zadarmo a vo vývoji (beta), takže občas niečo nemusí fungovať.\nProblémy a nápady píš na github.com/jfnukal/PlayCaptionAI (Issues).",
+            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/PlayCaptionAI (Issues).",
+            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/PlayCaptionAI (Issues).",
+            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/PlayCaptionAI (Issues).",
+            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/PlayCaptionAI (Issues).",
+            "The app is free and in development (beta), so something may not work.\nReport problems and ideas at github.com/jfnukal/PlayCaptionAI (Issues)."),
         "betaOk" to listOf("OK, jdeme na to", "OK, ideme na to", "OK, los geht's", "OK, zaczynamy", "OK, c'est parti", "OK, vamos", "OK, iniziamo"),
         "betaDal" to listOf("Pokračuje samo za pár sekund · OK = hned dál", "Pokračuje samo o pár sekúnd · OK = hneď ďalej", "Geht in ein paar Sekunden weiter · OK = sofort weiter", "Za chwilę przejdzie dalej · OK = od razu dalej", "Continue dans quelques secondes · OK = continuer", "Continúa en unos segundos · OK = seguir ya", "Prosegue tra pochi secondi · OK = vai avanti"),
         "betaSkupina" to listOf("Naskenuj a napiš nám", "Naskenuj a napíš nám", "Scannen und schreiben", "Zeskanuj i napisz", "Scanne et écris-nous", "Escanea y escríbenos", "Scansiona e scrivici"),
@@ -158,8 +158,8 @@ object Texty {
         "prijemCekam" to listOf("Čekám na telefon…", "Čakám na telefón…"),
         "prijemPripojen" to listOf("Data z telefonu přicházejí · překryv připraven", "Dáta z telefónu prichádzajú · prekryv pripravený"),
         "prijemPopis" to listOf(
-            "Televize se teď k PS5 nepřipojuje – titulky čte a překládá telefon, televize je jen ukazuje. Je to rychlejší a hodí se i pro slabší televize.\n\n1. V Android telefonu otevři TitulkyCZ_Fuki.\n2. Jen poprvé klepni na „Vyhledat televizi“ a vyber tuhle televizi ({tv}). Telefon si přihlášení vezme z televize. Kdo je v telefonu už přihlášený sám, tenhle krok přeskočí.\n3. Pak už jen zmáčkni „Hotovo – hrát“ – telefon se k televizi připojí sám.\n4. Telefon nech ležet s otevřenou aplikací (ideálně na nabíječce).\n\nTelefon i televize musí být na stejné Wi-Fi.",
-            "Televízor sa teraz k PS5 nepripája – titulky číta a prekladá telefón, televízor ich len ukazuje. Je to rýchlejšie a hodí sa aj pre slabšie televízory.\n\n1. V Android telefóne otvor TitulkyCZ_Fuki.\n2. Len prvýkrát klepni na „Vyhľadať televízor“ a vyber tento televízor ({tv}). Telefón si prihlásenie vezme z televízora. Kto je v telefóne už prihlásený sám, tento krok preskočí.\n3. Potom už len stlač „Hotovo – hrať“ – telefón sa k televízoru pripojí sám.\n4. Telefón nechaj ležať s otvorenou aplikáciou (ideálne na nabíjačke).\n\nTelefón aj televízor musia byť na rovnakej Wi-Fi."),
+            "Televize se teď k PS5 nepřipojuje – titulky čte a překládá telefon, televize je jen ukazuje. Je to rychlejší a hodí se i pro slabší televize.\n\n1. V Android telefonu otevři PlayCaptionAI.\n2. Jen poprvé klepni na „Vyhledat televizi“ a vyber tuhle televizi ({tv}). Telefon si přihlášení vezme z televize. Kdo je v telefonu už přihlášený sám, tenhle krok přeskočí.\n3. Pak už jen zmáčkni „Hotovo – hrát“ – telefon se k televizi připojí sám.\n4. Telefon nech ležet s otevřenou aplikací (ideálně na nabíječce).\n\nTelefon i televize musí být na stejné Wi-Fi.",
+            "Televízor sa teraz k PS5 nepripája – titulky číta a prekladá telefón, televízor ich len ukazuje. Je to rýchlejšie a hodí sa aj pre slabšie televízory.\n\n1. V Android telefóne otvor PlayCaptionAI.\n2. Len prvýkrát klepni na „Vyhľadať televízor“ a vyber tento televízor ({tv}). Telefón si prihlásenie vezme z televízora. Kto je v telefóne už prihlásený sám, tento krok preskočí.\n3. Potom už len stlač „Hotovo – hrať“ – telefón sa k televízoru pripojí sám.\n4. Telefón nechaj ležať s otvorenou aplikáciou (ideálne na nabíjačke).\n\nTelefón aj televízor musia byť na rovnakej Wi-Fi."),
         "prijemHrat" to listOf("Hrát", "Hrať"),
         "prijemZpet" to listOf("Zpět – titulky čte televize", "Späť – titulky číta televízor"),
         "tvUlozena" to listOf("Vybraná televize: {tv}. Použije se při hraní.", "Vybraný televízor: {tv}. Použije sa pri hraní."),
@@ -316,7 +316,7 @@ object Texty {
         "tvVerzeNeznama" to listOf("Verze a schopnosti přijímače zatím nejsou ověřené.", "Verzia a schopnosti prijímača zatiaľ nie sú overené."),
         "tvPotvrditPlatformu" to listOf("Patří tato televize k platformě {platforma}? Starší přijímače platformu nehlásí; název ji sám nepotvrzuje.", "Patrí tento televízor k platforme {platforma}? Staršie prijímače platformu nehlásia; názov ju sám nepotvrdzuje."),
         "tvVyber" to listOf("Posílat titulky do televize", "Posielať titulky do televízora"),
-        "tvHledam" to listOf("Hledám televize s TitulkyCZ_Fuki…\n(na televizi musí být zapnuté „Titulky čte telefon“)", "Hľadám televízory s TitulkyCZ_Fuki…\n(na televízore musí byť zapnuté „Titulky číta telefón“)"),
+        "tvHledam" to listOf("Hledám televize s PlayCaptionAI…\n(na televizi musí být zapnuté „Titulky čte telefon“)", "Hľadám televízory s PlayCaptionAI…\n(na televízore musí byť zapnuté „Titulky číta telefón“)"),
         "tvNenalezena" to listOf("Žádná televize nenalezena – na televizi zapni „Titulky čte telefon“ a zkus znovu", "Žiadny televízor sa nenašiel – na televízore zapni „Titulky číta telefón“ a skús znova"),
         "tvJenTelefon" to listOf("Jen telefon (titulky jen tady)", "Len telefón (titulky len tu)"),
         "tvPosilam" to listOf("Titulky se posílají do: {tv}", "Titulky sa posielajú do: {tv}"),
@@ -378,7 +378,7 @@ object Texty {
         "slabaPresto" to listOf("Pokračovat", "Pokračovať"),
         "segTv" to listOf("📺 Televize", "📺 Televízor"),
         "segTel" to listOf("📱 Telefon", "📱 Telefón"),
-        "tvNenalezenaToast" to listOf("Televize nenalezena. Na televizi otevři TitulkyCZ_Fuki a zvol „S telefonem“.", "Televízor sa nenašiel. Na televízore otvor TitulkyCZ_Fuki a zvoľ „S telefónom“."),
+        "tvNenalezenaToast" to listOf("Televize nenalezena. Na televizi otevři PlayCaptionAI a zvol „S telefonem“.", "Televízor sa nenašiel. Na televízore otvor PlayCaptionAI a zvoľ „S telefónom“."),
         "titOblZap" to listOf("🔵 Čtení titulků: RUČNĚ (modrý rámeček)", "🔵 Čítanie titulkov: RUČNE (modrý rámček)"),
         "titOblVyp" to listOf("🔵 Čtení titulků: automaticky", "🔵 Čítanie titulkov: automaticky"),
         "titOblNavod" to listOf("Čte se jen v modrém rámečku. Posuň ho na titulky ve hře. Klepni na tlačítko = zpět na automatické.", "Číta sa len v modrom rámčeku. Posuň ho na titulky v hre. Ťukni na tlačidlo = späť na automatické."),
@@ -398,7 +398,7 @@ object Texty {
         "prevzitHledam" to listOf("Hledám televizi s PlayCaption…", "Hľadám televízor s PlayCaption…"),
         "prevzitNenalezena" to listOf("Televize nenalezena.\n\nJe zapnutá a na stejné Wi-Fi? Na televizi v PlayCaption klikni na „+ Přidat Android zařízení“.", "Televízor sa nenašiel.\n\nJe zapnutý a na rovnakej Wi-Fi? Na televízore v PlayCaption klikni na „+ Pridať Android zariadenie“."),
         "pridatNalezena" to listOf("Nalezená zařízení – vyber svoji televizi", "Nájdené zariadenia – vyber svoj televízor"),
-        "pridatNalezenaTv" to listOf("Našel jsem televizi s TitulkyCZ_Fuki – klepni na „Vyhledat televizi“ a opiš kód. Přihlašovat se nemusíš.", "Našiel som televízor s TitulkyCZ_Fuki – klepni na „Vyhľadať televízor“ a opíš kód. Prihlasovať sa nemusíš."),
+        "pridatNalezenaTv" to listOf("Našel jsem televizi s PlayCaptionAI – klepni na „Vyhledat televizi“ a opiš kód. Přihlašovat se nemusíš.", "Našiel som televízor s PlayCaptionAI – klepni na „Vyhľadať televízor“ a opíš kód. Prihlasovať sa nemusíš."),
         "pridatZnovu" to listOf("Zkusit znovu", "Skúsiť znova"),
         "pridatAdresa" to listOf("Zadat adresu televize", "Zadať adresu televízora"),
         "pridatAdresaText" to listOf("Adresu najdeš v okně „Přidat Android zařízení“ na televizi (např. 192.168.1.20).", "Adresu nájdeš v okne „Pridať Android zariadenie“ na televízore (napr. 192.168.1.20)."),
@@ -410,7 +410,7 @@ object Texty {
         "pridatBtn" to listOf("+ Přidat Android zařízení", "+ Pridať Android zariadenie"),
         "pridatNadpis" to listOf("Přidat Android zařízení", "Pridať Android zariadenie"),
         "pridatKrok1" to listOf("1. Naskenuj QR kód a nainstaluj aplikaci do telefonu / tabletu.", "1. Naskenuj QR kód a nainštaluj aplikáciu do telefónu / tabletu."),
-        "pridatKrok1BezQr" to listOf("1. Nainstaluj aplikaci TitulkyCZ_Fuki do telefonu / tabletu.", "1. Nainštaluj aplikáciu TitulkyCZ_Fuki do telefónu / tabletu."),
+        "pridatKrok1BezQr" to listOf("1. Nainstaluj aplikaci PlayCaptionAI do telefonu / tabletu.", "1. Nainštaluj aplikáciu PlayCaptionAI do telefónu / tabletu."),
         "pridatKrok2" to listOf("2. V aplikaci klepni na „Vyhledat televizi“ a vyber tuhle televizi.", "2. V aplikácii klepni na „Vyhľadať televízor“ a vyber tento televízor."),
         "pridatKrok3" to listOf("3. Opiš tento kód:", "3. Opíš tento kód:"),
         "pridatPlati" to listOf("Kód platí ještě {s} s", "Kód platí ešte {s} s"),
@@ -419,9 +419,9 @@ object Texty {
         "pridatNovyKod" to listOf("Nový kód", "Nový kód"),
         "pridatZavrit" to listOf("Zavřít", "Zavrieť"),
         "pridatHotovo" to listOf("✔ Spárováno: {jmeno}\nTelefon / tablet teď umí titulky do televize i jen u sebe.", "✔ Spárované: {jmeno}\nTelefón / tablet teraz vie titulky do televízora aj len u seba."),
-        "prevzitNeodpovida" to listOf("Televize neodpovídá. Zkontroluj, že je na ní TitulkyCZ_Fuki v režimu „S telefonem“, a zkus to znovu.", "Televízor neodpovedá. Skontroluj, že je na ňom TitulkyCZ_Fuki v režime „S telefónom“, a skús to znova."),
+        "prevzitNeodpovida" to listOf("Televize neodpovídá. Zkontroluj, že je na ní PlayCaptionAI v režimu „S telefonem“, a zkus to znovu.", "Televízor neodpovedá. Skontroluj, že je na ňom PlayCaptionAI v režime „S telefónom“, a skús to znova."),
         "prevzitNesparovano" to listOf("Tahle televize není spárovaná s PS5 – nevadí. Spáruj s PS5 rovnou telefon, televize pak jen ukazuje titulky (na televizi zvol „S telefonem“).", "Tento televízor nie je spárovaný s PS5 – nevadí. Spáruj s PS5 priamo telefón, televízor potom len ukazuje titulky (na televízore zvoľ „S telefónom“)."),
-        "upozorneniNadpis" to listOf("📱 Používáš TitulkyCZ_Fuki v telefonu?", "📱 Používaš TitulkyCZ_Fuki v telefóne?"),
+        "upozorneniNadpis" to listOf("📱 Používáš PlayCaptionAI v telefonu?", "📱 Používaš PlayCaptionAI v telefóne?"),
         "upozorneniText" to listOf("Při používání mobilní aplikace (Android telefon / tablet) NENÍ potřeba přihlašování k PS účtu v televizi.\n\nPřihlas se jen v mobilním zařízení – televize pak jen ukazuje titulky.", "Pri používaní mobilnej aplikácie (Android telefón / tablet) NIE JE potrebné prihlasovanie k PS účtu v televízore.\n\nPrihlás sa len v mobilnom zariadení – televízor potom len ukazuje titulky."),
         "upozorneni2Text" to listOf("Pro hraní s telefonem / tabletem vyber dole na hlavní obrazovce dlaždici „📱➜📺 S telefonem“.\n\nPak v telefonu klepni na „Připojit“ a přihlas se tam.", "Pre hranie s telefónom / tabletom vyber dole na hlavnej obrazovke dlaždicu „📱➜📺 S telefónom“.\n\nPotom v telefóne klepni na „Pripojiť“ a prihlás sa tam."),
         "upozorneniZpet" to listOf("Zpět (budu používat mobilní aplikaci)", "Späť (budem používať mobilnú aplikáciu)"),
@@ -456,7 +456,7 @@ object Texty {
         "rezimVolbyNap" to listOf("Přeloží odpovědi v rozhovoru – ukáže se, jen když je jedna zvýrazněná.", "Preloží odpovede v rozhovore – ukáže sa, len keď je jedna zvýraznená."),
         "rezimTextNap" to listOf("Přeloží celý text v rámečku najednou – dopis, SMS, popis úkolu. Rámeček dej přes text.", "Preloží celý text v rámčeku naraz – list, SMS, popis úlohy. Rámček daj cez text."),
         "hratVyber" to listOf("Vyber a zmáčkni OK – hra se spustí sama.", "Vyber a stlač OK – hra sa spustí sama."),
-        "ngKrok1" to listOf("V telefonu otevři\nTitulkyCZ_Fuki", "V telefóne otvor\nTitulkyCZ_Fuki"),
+        "ngKrok1" to listOf("V telefonu otevři\nPlayCaptionAI", "V telefóne otvor\nPlayCaptionAI"),
         "ngKrok2" to listOf("Spáruj telefon\n(viz níže ↓)", "Spáruj telefón\n(pozri nižšie ↓)"),
         "ngKrok2N" to listOf("JEN POPRVÉ", "LEN PRVÝKRÁT"),
         "ngParNadpis" to listOf("Jak spárovat telefon (stačí jednou):", "Ako spárovať telefón (stačí raz):"),
@@ -477,40 +477,40 @@ object Texty {
             "Without PlayCaption this app would not exist – buy Adam a coffee ☕\nScan the QR code in your banking app, choose any amount.",
             "Without PlayCaption this app would not exist – buy Adam a coffee ☕\nScan the QR code in your banking app, choose any amount.",
             "Without PlayCaption this app would not exist – buy Adam a coffee ☕\nScan the QR code in your banking app, choose any amount."),
-        "hratInfo" to listOf("✔ TitulkyCZ_Fuki běží – přepni na PlayStation a hraj", "✔ TitulkyCZ_Fuki beží – prepni na PlayStation a hraj", "✔ TitulkyCZ_Fuki läuft – wechsle zur PlayStation und spiel", "✔ TitulkyCZ_Fuki działa – przełącz na PlayStation i graj", "✔ TitulkyCZ_Fuki est actif – passe sur la PlayStation et joue", "✔ TitulkyCZ_Fuki activo – cambia a la PlayStation y juega", "✔ TitulkyCZ_Fuki attivo – passa alla PlayStation e gioca"),
+        "hratInfo" to listOf("✔ PlayCaptionAI běží – přepni na PlayStation a hraj", "✔ PlayCaptionAI beží – prepni na PlayStation a hraj", "✔ PlayCaptionAI läuft – wechsle zur PlayStation und spiel", "✔ PlayCaptionAI działa – przełącz na PlayStation i graj", "✔ PlayCaptionAI est actif – passe sur la PlayStation et joue", "✔ PlayCaptionAI activo – cambia a la PlayStation y juega", "✔ PlayCaptionAI attivo – passa alla PlayStation e gioca"),
         "zpet" to listOf("Zpět", "Späť", "Zurück", "Wstecz", "Retour", "Atrás", "Indietro"),
         "povoleni" to listOf("Povolit zobrazení přes jiné aplikace", "Povoliť zobrazenie cez iné aplikácie", "Über anderen Apps anzeigen erlauben", "Zezwól na wyświetlanie nad innymi aplikacjami", "Autoriser l'affichage par-dessus", "Permitir mostrar sobre otras apps", "Consenti la visualizzazione sopra altre app"),
         "povoleniNavodBtn" to listOf("Nejde to? Návod", "Nejde to? Návod", "Geht nicht? Anleitung", "Nie działa? Instrukcja", "Ça ne marche pas ? Aide", "¿No funciona? Ayuda", "Non funziona? Guida"),
         "povoleniNavodNadpis" to listOf("Jak povolit zobrazení přes jiné aplikace", "Ako povoliť zobrazenie cez iné aplikácie", "Überlagerung erlauben", "Jak zezwolić na wyświetlanie nad aplikacjami", "Autoriser la superposition", "Permitir mostrar sobre otras apps", "Consentire la sovrapposizione"),
         "povoleniNavod" to listOf(
-            "Bez tohoto povolení nemůže TitulkyCZ_Fuki ukázat titulky přes obraz z PS5.\n\n" +
-            "1) Zkus v televizi: Nastavení → Aplikace → Zvláštní přístup aplikací → Zobrazení přes jiné aplikace (nebo „Překrytí“) → TitulkyCZ_Fuki → Povolit.\n" +
-            "   Někde: Nastavení → Aplikace → TitulkyCZ_Fuki → Oprávnění.\n\n" +
+            "Bez tohoto povolení nemůže PlayCaptionAI ukázat titulky přes obraz z PS5.\n\n" +
+            "1) Zkus v televizi: Nastavení → Aplikace → Zvláštní přístup aplikací → Zobrazení přes jiné aplikace (nebo „Překrytí“) → PlayCaptionAI → Povolit.\n" +
+            "   Někde: Nastavení → Aplikace → PlayCaptionAI → Oprávnění.\n\n" +
             "2) Některé televize tuhle volbu schovávají (hlavně starší a slabší modely). Pak jde povolit jen z počítače:\n" +
             "   • V televizi zapni režim vývojáře (Nastavení → Informace → 7× klikni na Sestavení) a v Možnostech vývojáře zapni Ladění USB / síťové ladění.\n" +
             "   • V počítači (Android SDK – adb):\n" +
             "     adb connect %IP%:5555\n" +
             "     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n" +
-            "3) Pak TitulkyCZ_Fuki vynuceně ukonči a spusť znovu.\n\nPomoc: Facebook skupina TitulkyCZ_Fuki – testování.",
-            "Bez tohto povolenia nemôže TitulkyCZ_Fuki zobraziť titulky cez obraz z PS5.\n\n" +
-            "1) Skús v televízore: Nastavenia → Aplikácie → Špeciálny prístup aplikácií → Zobrazenie cez iné aplikácie (alebo „Prekrytie“) → TitulkyCZ_Fuki → Povoliť.\n" +
-            "   Niekde: Nastavenia → Aplikácie → TitulkyCZ_Fuki → Povolenia.\n\n" +
+            "3) Pak PlayCaptionAI vynuceně ukonči a spusť znovu.\n\nPomoc: Facebook skupina PlayCaptionAI – testování.",
+            "Bez tohto povolenia nemôže PlayCaptionAI zobraziť titulky cez obraz z PS5.\n\n" +
+            "1) Skús v televízore: Nastavenia → Aplikácie → Špeciálny prístup aplikácií → Zobrazenie cez iné aplikácie (alebo „Prekrytie“) → PlayCaptionAI → Povoliť.\n" +
+            "   Niekde: Nastavenia → Aplikácie → PlayCaptionAI → Povolenia.\n\n" +
             "2) Niektoré televízory túto voľbu skrývajú (hlavne staršie a slabšie modely). Potom sa dá povoliť len z počítača:\n" +
             "   • V televízore zapni režim vývojára (Nastavenia → Informácie → 7× klikni na Zostava) a v Možnostiach vývojára zapni Ladenie USB / sieťové ladenie.\n" +
             "   • V počítači (Android SDK – adb):\n" +
             "     adb connect %IP%:5555\n" +
             "     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n" +
-            "3) Potom TitulkyCZ_Fuki vynútene ukonči a spusti znova.\n\nPomoc: Facebook skupina TitulkyCZ_Fuki – testovanie.",
-            "Without this permission TitulkyCZ_Fuki can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → TitulkyCZ_Fuki → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop TitulkyCZ_Fuki and start it again.",
-            "Without this permission TitulkyCZ_Fuki can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → TitulkyCZ_Fuki → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop TitulkyCZ_Fuki and start it again.",
-            "Without this permission TitulkyCZ_Fuki can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → TitulkyCZ_Fuki → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop TitulkyCZ_Fuki and start it again.",
-            "Without this permission TitulkyCZ_Fuki can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → TitulkyCZ_Fuki → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop TitulkyCZ_Fuki and start it again.",
-            "Without this permission TitulkyCZ_Fuki can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → TitulkyCZ_Fuki → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop TitulkyCZ_Fuki and start it again."),
+            "3) Potom PlayCaptionAI vynútene ukonči a spusti znova.\n\nPomoc: Facebook skupina PlayCaptionAI – testovanie.",
+            "Without this permission PlayCaptionAI can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → PlayCaptionAI → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop PlayCaptionAI and start it again.",
+            "Without this permission PlayCaptionAI can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → PlayCaptionAI → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop PlayCaptionAI and start it again.",
+            "Without this permission PlayCaptionAI can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → PlayCaptionAI → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop PlayCaptionAI and start it again.",
+            "Without this permission PlayCaptionAI can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → PlayCaptionAI → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop PlayCaptionAI and start it again.",
+            "Without this permission PlayCaptionAI can't show subtitles over the PS5 picture.\n\n1) TV: Settings → Apps → Special app access → Display over other apps → PlayCaptionAI → Allow.\n\n2) If the option is hidden: enable developer options + USB/network debugging, then on a PC:\n     adb connect %IP%:5555\n     adb shell appops set cz.titulky.tv SYSTEM_ALERT_WINDOW allow\n\n3) Force stop PlayCaptionAI and start it again."),
         "povoleniPopis" to listOf(
-            "Bez tohoto povolení nemůže TitulkyCZ_Fuki ukázat překlad přes hru.", "Bez tohto povolenia nemôže TitulkyCZ_Fuki ukázať preklad cez hru.",
-            "Ohne diese Erlaubnis kann TitulkyCZ_Fuki die Übersetzung nicht über dem Spiel zeigen.", "Bez tego TitulkyCZ_Fuki nie pokaże tłumaczenia nad grą.",
-            "Sans cette autorisation, TitulkyCZ_Fuki ne peut pas afficher la traduction.", "Sin este permiso TitulkyCZ_Fuki no puede mostrar la traducción.",
-            "Senza questo permesso TitulkyCZ_Fuki non può mostrare la traduzione."),
+            "Bez tohoto povolení nemůže PlayCaptionAI ukázat překlad přes hru.", "Bez tohto povolenia nemôže PlayCaptionAI ukázať preklad cez hru.",
+            "Ohne diese Erlaubnis kann PlayCaptionAI die Übersetzung nicht über dem Spiel zeigen.", "Bez tego PlayCaptionAI nie pokaże tłumaczenia nad grą.",
+            "Sans cette autorisation, PlayCaptionAI ne peut pas afficher la traduction.", "Sin este permiso PlayCaptionAI no puede mostrar la traducción.",
+            "Senza questo permesso PlayCaptionAI non può mostrare la traduzione."),
         "predemNadpis" to listOf("Než začneš", "Skôr než začneš", "Bevor du beginnst", "Zanim zaczniesz", "Avant de commencer", "Antes de empezar", "Prima di iniziare"),
         "predem" to listOf(
             "Potřebuješ na PS5 druhý účet – přes něj se televize připojí. Hrát budeš dál na hlavním.\nNemáš ho? Na PS5: tlačítko PS → profil → Přepnout uživatele → Přidat uživatele.",
@@ -542,13 +542,13 @@ object Texty {
             "PS5 non trovata – è accesa e nella stessa rete?"),
         "hledatZnovu" to listOf("Hledat znovu", "Hľadať znova", "Erneut suchen", "Szukaj ponownie", "Rechercher à nouveau", "Buscar de nuevo", "Cerca di nuovo"),
         "krok3" to listOf(
-            "3. Na PS5 nejdřív zapni Nastavení → Systém → Aplikace Remote Play → Povolit aplikaci Remote Play – a to na OBOU účtech (hlavním i druhém).\n   Pak se přepni na DRUHÝ účet (ne hlavní, na kterém hraješ) a dej Aplikace Remote Play → Spárovat zařízení. Kód si opiš nebo vyfoť.\n   Obrazovku s kódem na PS5 NEZAVÍREJ – jen na ovladači televize zmáčkni Domů (domeček) a vrať se sem do TitulkyCZ_Fuki.\n   Kód zadej dřív, než na PS5 vyprší čas. Když vyprší, vygeneruj na PS5 nový.",
-            "3. Na PS5 najprv zapni Nastavenia → Systém → Aplikácia Remote Play → Povoliť aplikáciu Remote Play – a to na OBOCH účtoch (hlavnom aj druhom).\n   Potom sa prepni na DRUHÝ účet (nie hlavný, na ktorom hráš) a daj Aplikácia Remote Play → Spárovať zariadenie. Kód si opíš alebo odfoť.\n   Obrazovku s kódom na PS5 NEZATVÁRAJ – len na ovládači televízora stlač Domov (domček) a vráť sa sem do TitulkyCZ_Fuki.\n   Kód zadaj skôr, než na PS5 vyprší čas. Keď vyprší, vygeneruj na PS5 nový.",
-            "3. Aktiviere auf der PS5 zuerst die Remote Play-App auf BEIDEN Konten (Haupt- und Zweitkonto).\n   Wechsle dann zum ZWEITEN Konto (nicht dem Hauptkonto, mit dem du spielst): Einstellungen → System → Remote Play-App → Gerät verbinden. Code notieren oder fotografieren.\n   Den Code-Bildschirm auf der PS5 NICHT schließen – nur auf der TV-Fernbedienung Home drücken und zurück zu TitulkyCZ_Fuki.\n   Code eingeben, bevor die Zeit auf der PS5 abläuft – sonst einen neuen erzeugen.",
-            "3. Najpierw włącz na PS5 aplikację Remote Play na OBU kontach (głównym i drugim).\n   Potem przełącz się na DRUGIE konto (nie główne, na którym grasz): Ustawienia → System → Aplikacja Remote Play → Połącz urządzenie. Przepisz lub sfotografuj kod.\n   NIE zamykaj ekranu z kodem na PS5 – na pilocie TV naciśnij Home i wróć do TitulkyCZ_Fuki.\n   Wpisz kod, zanim na PS5 skończy się czas – inaczej wygeneruj nowy.",
-            "3. Sur la PS5, active d'abord l'application Lecture à distance sur les DEUX comptes (principal et deuxième).\n   Puis passe sur le DEUXIÈME compte (pas le principal sur lequel tu joues) : Paramètres → Système → Application Lecture à distance → Associer un appareil. Note ou photographie le code.\n   Ne FERME PAS l'écran du code sur la PS5 – appuie seulement sur Accueil sur la télécommande de la TV et reviens à TitulkyCZ_Fuki.\n   Saisis le code avant la fin du délai sur la PS5, sinon génère-en un nouveau.",
-            "3. En la PS5 activa primero la app Juego remoto en AMBAS cuentas (principal y segunda).\n   Luego cambia a la SEGUNDA cuenta (no la principal con la que juegas): Ajustes → Sistema → App Juego remoto → Vincular dispositivo. Apunta o fotografía el código.\n   NO cierres la pantalla del código en la PS5: solo pulsa Inicio en el mando de la TV y vuelve a TitulkyCZ_Fuki.\n   Escribe el código antes de que se acabe el tiempo en la PS5; si no, genera uno nuevo.",
-            "3. Sulla PS5 attiva prima l'app Riproduzione remota su ENTRAMBI gli account (principale e secondo).\n   Poi passa al SECONDO account (non quello principale con cui giochi): Impostazioni → Sistema → App Riproduzione remota → Collega dispositivo. Annota o fotografa il codice.\n   NON chiudere la schermata del codice sulla PS5: premi solo Home sul telecomando della TV e torna a TitulkyCZ_Fuki.\n   Inserisci il codice prima che scada il tempo sulla PS5, altrimenti generane uno nuovo."),
+            "3. Na PS5 nejdřív zapni Nastavení → Systém → Aplikace Remote Play → Povolit aplikaci Remote Play – a to na OBOU účtech (hlavním i druhém).\n   Pak se přepni na DRUHÝ účet (ne hlavní, na kterém hraješ) a dej Aplikace Remote Play → Spárovat zařízení. Kód si opiš nebo vyfoť.\n   Obrazovku s kódem na PS5 NEZAVÍREJ – jen na ovladači televize zmáčkni Domů (domeček) a vrať se sem do PlayCaptionAI.\n   Kód zadej dřív, než na PS5 vyprší čas. Když vyprší, vygeneruj na PS5 nový.",
+            "3. Na PS5 najprv zapni Nastavenia → Systém → Aplikácia Remote Play → Povoliť aplikáciu Remote Play – a to na OBOCH účtoch (hlavnom aj druhom).\n   Potom sa prepni na DRUHÝ účet (nie hlavný, na ktorom hráš) a daj Aplikácia Remote Play → Spárovať zariadenie. Kód si opíš alebo odfoť.\n   Obrazovku s kódom na PS5 NEZATVÁRAJ – len na ovládači televízora stlač Domov (domček) a vráť sa sem do PlayCaptionAI.\n   Kód zadaj skôr, než na PS5 vyprší čas. Keď vyprší, vygeneruj na PS5 nový.",
+            "3. Aktiviere auf der PS5 zuerst die Remote Play-App auf BEIDEN Konten (Haupt- und Zweitkonto).\n   Wechsle dann zum ZWEITEN Konto (nicht dem Hauptkonto, mit dem du spielst): Einstellungen → System → Remote Play-App → Gerät verbinden. Code notieren oder fotografieren.\n   Den Code-Bildschirm auf der PS5 NICHT schließen – nur auf der TV-Fernbedienung Home drücken und zurück zu PlayCaptionAI.\n   Code eingeben, bevor die Zeit auf der PS5 abläuft – sonst einen neuen erzeugen.",
+            "3. Najpierw włącz na PS5 aplikację Remote Play na OBU kontach (głównym i drugim).\n   Potem przełącz się na DRUGIE konto (nie główne, na którym grasz): Ustawienia → System → Aplikacja Remote Play → Połącz urządzenie. Przepisz lub sfotografuj kod.\n   NIE zamykaj ekranu z kodem na PS5 – na pilocie TV naciśnij Home i wróć do PlayCaptionAI.\n   Wpisz kod, zanim na PS5 skończy się czas – inaczej wygeneruj nowy.",
+            "3. Sur la PS5, active d'abord l'application Lecture à distance sur les DEUX comptes (principal et deuxième).\n   Puis passe sur le DEUXIÈME compte (pas le principal sur lequel tu joues) : Paramètres → Système → Application Lecture à distance → Associer un appareil. Note ou photographie le code.\n   Ne FERME PAS l'écran du code sur la PS5 – appuie seulement sur Accueil sur la télécommande de la TV et reviens à PlayCaptionAI.\n   Saisis le code avant la fin du délai sur la PS5, sinon génère-en un nouveau.",
+            "3. En la PS5 activa primero la app Juego remoto en AMBAS cuentas (principal y segunda).\n   Luego cambia a la SEGUNDA cuenta (no la principal con la que juegas): Ajustes → Sistema → App Juego remoto → Vincular dispositivo. Apunta o fotografía el código.\n   NO cierres la pantalla del código en la PS5: solo pulsa Inicio en el mando de la TV y vuelve a PlayCaptionAI.\n   Escribe el código antes de que se acabe el tiempo en la PS5; si no, genera uno nuevo.",
+            "3. Sulla PS5 attiva prima l'app Riproduzione remota su ENTRAMBI gli account (principale e secondo).\n   Poi passa al SECONDO account (non quello principale con cui giochi): Impostazioni → Sistema → App Riproduzione remota → Collega dispositivo. Annota o fotografa il codice.\n   NON chiudere la schermata del codice sulla PS5: premi solo Home sul telecomando della TV e torna a PlayCaptionAI.\n   Inserisci il codice prima che scada il tempo sulla PS5, altrimenti generane uno nuovo."),
         "sparovat" to listOf("Spárovat", "Spárovať", "Koppeln", "Sparuj", "Associer", "Vincular", "Associa"),
         "paruji" to listOf("Páruji…", "Párujem…", "Kopple…", "Paruję…", "Association…", "Vinculando…", "Associazione…"),
         "pinChyba" to listOf("PIN musí mít 8 číslic.", "PIN musí mať 8 číslic.", "Der PIN hat 8 Ziffern.", "PIN musi mieć 8 cyfr.", "Le PIN comporte 8 chiffres.", "El PIN tiene 8 cifras.", "Il PIN ha 8 cifre."),
@@ -562,8 +562,8 @@ object Texty {
             "Touche le texte pour changer la taille", "Toca el texto para cambiar el tamaño",
             "Tocca il testo per cambiare la dimensione"),
         "prevzato" to listOf("PS5 teď používá televize", "PS5 teraz používa televízor", "Die PS5 wird jetzt vom Fernseher genutzt", "PS5 używa teraz telewizor", "La PS5 est maintenant utilisée par la TV", "La PS5 la está usando ahora la TV", "La PS5 ora è usata dalla TV"),
-        "infoStart" to listOf("TitulkyCZ_Fuki: překlad se spouští…", "TitulkyCZ_Fuki: preklad sa spúšťa…", "TitulkyCZ_Fuki: Übersetzung startet…", "TitulkyCZ_Fuki: uruchamiam tłumaczenie…", "TitulkyCZ_Fuki : démarrage de la traduction…", "TitulkyCZ_Fuki: iniciando traducción…", "TitulkyCZ_Fuki: avvio traduzione…"),
-        "infoAktivni" to listOf("✔ TitulkyCZ_Fuki: překlad aktivní", "✔ TitulkyCZ_Fuki: preklad aktívny", "✔ TitulkyCZ_Fuki: Übersetzung aktiv", "✔ TitulkyCZ_Fuki: tłumaczenie aktywne", "✔ TitulkyCZ_Fuki : traduction active", "✔ TitulkyCZ_Fuki: traducción activa", "✔ TitulkyCZ_Fuki: traduzione attiva")
+        "infoStart" to listOf("PlayCaptionAI: překlad se spouští…", "PlayCaptionAI: preklad sa spúšťa…", "PlayCaptionAI: Übersetzung startet…", "PlayCaptionAI: uruchamiam tłumaczenie…", "PlayCaptionAI : démarrage de la traduction…", "PlayCaptionAI: iniciando traducción…", "PlayCaptionAI: avvio traduzione…"),
+        "infoAktivni" to listOf("✔ PlayCaptionAI: překlad aktivní", "✔ PlayCaptionAI: preklad aktívny", "✔ PlayCaptionAI: Übersetzung aktiv", "✔ PlayCaptionAI: tłumaczenie aktywne", "✔ PlayCaptionAI : traduction active", "✔ PlayCaptionAI: traducción activa", "✔ PlayCaptionAI: traduzione attiva")
     )
 
 

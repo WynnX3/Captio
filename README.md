@@ -10,7 +10,7 @@ Co fork přidává:
 - **Přijímač pro LG webOS 3.x** (testováno na LG 55SJ800V, webOS 3.9.3): kompatibilita se starým Node.js a prohlížečem, hláška o překryvu po chvíli zmizí, v menu přijímače jde změnit pozadí titulků.
 - Jiné ID aplikace (`cz.titulky.tv.fuki`), takže jde nainstalovat vedle originálu.
 
-Sestavení APK: záložka Actions → Build debug APK, hotový soubor je v Artifacts.
+Sestavení APK: záložka Actions → Build PlayCaptionAI APK, hotový soubor je v Artifacts.
 
 ---
 
