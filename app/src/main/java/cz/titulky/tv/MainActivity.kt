@@ -73,8 +73,6 @@ class MainActivity : Activity() {
         Pady.hlidej(this)
         prevezmiAccountId(intent)
         ukazUvod()
-        // podpisová značka Fuki – úvodní animace (jednou za spuštění)
-        FukiIntro.ukaz(this)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -135,10 +133,6 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setBackgroundColor(Color.BLACK)
-            addView(ImageView(this@MainActivity).apply {
-                setImageResource(R.drawable.logo)
-                adjustViewBounds = true
-            }, LinearLayout.LayoutParams(if (telefon) dp(380) else dp(520), ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(drazka, LinearLayout.LayoutParams(dp(340), dp(10)).apply { topMargin = dp(36) })
         }
         setContentView(koren)
@@ -177,7 +171,7 @@ class MainActivity : Activity() {
 
     /** Malá značka "BETA 0.9" do pravého horního rohu. */
     private fun betaZnacka() = TextView(this).apply {
-        text = if (verze.startsWith("NG")) "NEXT GEN ${verze.removePrefix("NG").trim()}" else "BETA $verze"
+        text = verze
         textSize = 15f * SKALA
         typeface = Typeface.DEFAULT_BOLD
         letterSpacing = 0.15f
@@ -219,9 +213,6 @@ class MainActivity : Activity() {
 
         val stred = svisle().apply {
             gravity = Gravity.CENTER
-            addView(ImageView(this@MainActivity).apply {
-                setImageResource(R.drawable.logo); adjustViewBounds = true
-            }, LinearLayout.LayoutParams(if (telefon) dp(300) else dp(340), ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(box, LinearLayout.LayoutParams(if (telefon) ViewGroup.LayoutParams.MATCH_PARENT else dp(1250), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(30) })
             // nemizí samo – člověk potvrdí, že si to přečetl
             addView(tlacitkoZelene(t("betaOk")) { if (obrazovka == "beta") pokracuj() }.also { okBtn = it },
@@ -352,10 +343,8 @@ class MainActivity : Activity() {
             isClickable = true
             background = vyber(Color.TRANSPARENT, radius = 18f)
             setPadding(dp(8), dp(6), dp(8), dp(6))
-            addView(ImageView(this@MainActivity).apply {
-                setImageResource(R.drawable.logo)
-                adjustViewBounds = true
-            }, FrameLayout.LayoutParams(dp(if (telefon) 230 else 140), ViewGroup.LayoutParams.WRAP_CONTENT))
+            // obrázkové logo odstraněno; zůstává jen malý název (klepnutí = Záznam / diagnostika)
+            addView(text("PlayCaptionAI", pismo(18f, 22f), Color.WHITE, tucne = true))
             setOnClickListener { Zaznam.ukaz(this@MainActivity) }
             setOnLongClickListener { Zaznam.ukaz(this@MainActivity, sVyvojem = true); true }
         }
@@ -592,7 +581,6 @@ class MainActivity : Activity() {
             }.apply { textSize = 28f * SKALA; setPadding(dp(28), dp(18), dp(28), dp(18)) })
             obsah.addView(tip, odsazeni(top = 16))
             obsah.addView(zasluhy, odsazeni(top = 10))
-            obsah.addView(FukiZnacka.podpis(this), odsazeni(top = 4, bottom = 8))
             obnovTvKartu()
         } else {
             // televize: mřížka – levý a pravý sloupec mají v každém řádku stejnou výšku, vše v jedné rovině
@@ -643,7 +631,6 @@ class MainActivity : Activity() {
 
             obsah.addView(tip, odsazeni(top = 26))
             obsah.addView(zasluhy, odsazeni(top = 8))
-            obsah.addView(FukiZnacka.podpis(this), odsazeni(top = 4, bottom = 8))
         }
         nastavObsah(obsah, sirka = ViewGroup.LayoutParams.MATCH_PARENT)
 
@@ -1991,10 +1978,8 @@ class MainActivity : Activity() {
         setPadding(dp(22), dp(16), dp(22), dp(16))
     }
 
-    private fun nadpisLogo() = ImageView(this).apply {
-        setImageResource(R.drawable.logo)
-        adjustViewBounds = true
-        layoutParams = LinearLayout.LayoutParams(dp(260), ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(14) }
+    private fun nadpisLogo() = View(this).apply {
+        layoutParams = LinearLayout.LayoutParams(1, 1)
     }
 
     private fun tlacitko(s: String, velikost: Float, akce: () -> Unit) = TextView(this).apply {

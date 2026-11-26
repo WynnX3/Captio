@@ -739,8 +739,6 @@ class TelefonActivity : Activity() {
                 ulozAPosliRozvrh(); obnovUpravy()
             }
         })
-        // podpisová značka Fuki – patička
-        obal.addView(FukiZnacka.podpis(this), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(16) })
         return obal
     }
 
