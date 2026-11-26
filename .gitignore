@@ -30,3 +30,12 @@ app/release/
 
 __pycache__/
 *.pyc
+# [Fuki] tabulky překladů jsou jen pro vlastní potřebu – nenahrávat na GitHub
+tabulky_pro_telefon/
+*.tsv
+*.tsv.gz
+
+# [Fuki] podpisový klíč nikdy na GitHub
+*.jks
+*.keystore
+klic_base64.txt

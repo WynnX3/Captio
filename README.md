@@ -1,3 +1,19 @@
+# PlayCaption – fork s funkcemi z TitulkyCZ_Fuki a opraveným přijímačem pro LG webOS 3.x
+
+> **Neoficiální fork (pokusy), větev `fuki-funkce`.** Základ je [PlayCaption](https://github.com/AdamRuzick4/PlayCaption-app) od Adama Růžičky (verze 0.22). Přidané funkce pocházejí z projektu [TitulkyCZ_Fuki](https://github.com/jfnukal/TitulkyCZ_Fuki) (jfnukal / Fuki, AGPLv3). Vyvíjeno s pomocí AI, bez oficiální podpory autorů.
+
+Co fork přidává:
+
+- **AI překlad s kontextem hry (Google Gemini):** pozná hru, sestaví profil (postavy, jména, termíny) a překládá s ohledem na předchozí věty. V telefonu Úpravy → 🤖 AI překlad → vlož vlastní klíč z [aistudio.google.com](https://aistudio.google.com). Text titulků se pak posílá Googlu.
+- **Tabulky hotových překladů:** Úpravy → 📚 Nahrát tabulku (`.tsv` / `.tsv.gz`, řádek = anglicky TAB česky). Hotový lidský překlad se použije hned a bez internetu.
+- **Režim Menu**, posuvník pozadí titulků, paměť překladů na disku, souběžný překlad (funkce z TitulkyCZ_Fuki, viz [ZMENY.md](ZMENY.md)).
+- **Přijímač pro LG webOS 3.x** (testováno na LG 55SJ800V, webOS 3.9.3): kompatibilita se starým Node.js a prohlížečem, hláška o překryvu po chvíli zmizí, v menu přijímače jde změnit pozadí titulků.
+- Jiné ID aplikace (`cz.titulky.tv.fuki`), takže jde nainstalovat vedle originálu.
+
+Sestavení APK: záložka Actions → Build debug APK, hotový soubor je v Artifacts.
+
+---
+
 # PlayCaption
 
 © 2026 Adam Růžička. Licence GNU AGPLv3 (viz níže).

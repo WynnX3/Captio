@@ -73,6 +73,8 @@ class MainActivity : Activity() {
         Pady.hlidej(this)
         prevezmiAccountId(intent)
         ukazUvod()
+        // podpisová značka Fuki – úvodní animace (jednou za spuštění)
+        FukiIntro.ukaz(this)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -576,6 +578,7 @@ class MainActivity : Activity() {
             }.apply { textSize = 28f * SKALA; setPadding(dp(28), dp(18), dp(28), dp(18)) })
             obsah.addView(tip, odsazeni(top = 16))
             obsah.addView(zasluhy, odsazeni(top = 10))
+            obsah.addView(FukiZnacka.podpis(this), odsazeni(top = 4, bottom = 8))
             obnovTvKartu()
         } else {
             // televize: mřížka – levý a pravý sloupec mají v každém řádku stejnou výšku, vše v jedné rovině
@@ -626,6 +629,7 @@ class MainActivity : Activity() {
 
             obsah.addView(tip, odsazeni(top = 26))
             obsah.addView(zasluhy, odsazeni(top = 8))
+            obsah.addView(FukiZnacka.podpis(this), odsazeni(top = 4, bottom = 8))
         }
         nastavObsah(obsah, sirka = ViewGroup.LayoutParams.MATCH_PARENT)
 
@@ -1960,6 +1964,8 @@ class MainActivity : Activity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        // během úvodní animace Fuki: OK / Zpět / Enter ji přeskočí
+        if (FukiIntro.zachytKlavesu(event)) return true
         // tlačítko Menu na ovladači → vývojářská obrazovka
         if (event.action == KeyEvent.ACTION_UP && event.keyCode == KeyEvent.KEYCODE_MENU) {
             startActivity(Intent(this, VyvojActivity::class.java)); return true
