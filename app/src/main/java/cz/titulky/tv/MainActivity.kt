@@ -440,6 +440,10 @@ class MainActivity : Activity() {
             })
         jazykKarta.addView(jazykTexty, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         jazykKarta.addView(tlacitkoSede(t("tvZmenitKratce")) { ukazJazyk() })
+        // DeepL: tlačítko pro zadání klíče ("✓" = klíč je uložený)
+        jazykKarta.addView(
+            tlacitkoSede(if (nast.deeplKlic.isNotBlank()) "DeepL ✓" else "DeepL") { zadejKlicDeepl() },
+            LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(8) })
 
         // ---------- stav (pruh, který se při připojování plní zeleně)
         stavKarta = FrameLayout(this).apply {
@@ -1212,6 +1216,28 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    /** Klíč k DeepL API. Prázdné pole DeepL vypne a překládá se jako dřív. */
+    private fun zadejKlicDeepl() {
+        val pole = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            textSize = 16f
+            hint = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx"
+            setText(nast.deeplKlic)
+        }
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Překlad přes DeepL")
+            .setMessage("Vlož svůj klíč k DeepL API (stačí bezplatný plán DeepL API Free). Titulky se pak překládají přes DeepL; když DeepL nejde nebo je vyčerpaný limit, použije se dosavadní překlad. Prázdné pole DeepL vypne.")
+            .setView(pole)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                nast.deeplKlic = pole.text.toString()
+                android.widget.Toast.makeText(this,
+                    if (nast.deeplKlic.isNotBlank()) "DeepL zapnut" else "DeepL vypnut", android.widget.Toast.LENGTH_SHORT).show()
+                ukazHlavni()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     /** Ruční adresa televize (když se telefon a televize v síti „nevidí“). */

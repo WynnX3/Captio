@@ -32,6 +32,11 @@ class Nastaveni(context: Context) {
         get() = prefs.getBoolean("dialogy", true)
         set(v) = prefs.edit().putBoolean("dialogy", v).apply()
 
+    /** Klíč k DeepL API (prázdný = DeepL vypnutý, překládá se jako dřív). Klíče končící ":fx" patří k plánu Free. */
+    var deeplKlic: String
+        get() = prefs.getString("deeplKlic", "") ?: ""
+        set(v) = prefs.edit().putString("deeplKlic", v.trim()).apply()
+
     /** Překládat nápovědu k ovládání a úkoly (žlutě). */
     var napovedy: Boolean
         get() = prefs.getBoolean("napovedy", false)

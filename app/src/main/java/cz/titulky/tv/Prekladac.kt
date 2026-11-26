@@ -24,6 +24,12 @@ import java.util.concurrent.Executors
  */
 class Prekladac(context: android.content.Context? = null, cilovy: String = "cs") {
 
+    /** Nastavení kvůli klíči k DeepL; bez kontextu (testy, vývojová obrazovka) se DeepL nepoužije. */
+    private val nastaveni = context?.let { Nastaveni(it) }
+
+    /** Klíč k DeepL API; prázdný = DeepL vypnutý. Čte se při každém překladu, ať se změna projeví hned. */
+    private val deeplKlic: String get() = nastaveni?.deeplKlic.orEmpty()
+
     /** Cílový jazyk překladu (kód: cs, sk, de, pl, fr, es, it). */
     @Volatile var cil: String = cilovy
         private set
@@ -65,7 +71,7 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
             if (!pribehObsazen.compareAndSet(false, true)) false
             else try {
                 pribehSit.execute {
-                    val vysledek = try { runCatching { google(t, jazyk) }.getOrNull() }
+                    val vysledek = try { runCatching { deeplNeboGoogle(t, jazyk) }.getOrNull() }
                     finally { pribehObsazen.set(false) }
                     ui.post {
                         if (!vysledek.isNullOrBlank() && cil == jazyk && !zavreno) cache.put(t, vysledek)
@@ -92,6 +98,7 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
 
     /** Když Google selže, chvíli ho nezkoušet (ať každá věta nečeká na chybu). */
     @Volatile private var googlePauzaDo = 0L
+    @Volatile private var deeplPauzaDo = 0L
     @Volatile private var edgePauzaDo = 0L
     @Volatile private var myMemoryPauzaDo = 0L
     @Volatile private var edgeToken: String? = null
@@ -119,8 +126,13 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
             val ted = System.currentTimeMillis()
             var vysledek: String? = null
             var odkud = ""
+            // 0) DeepL – jen když je zadaný klíč; při chybě pokračuje původní řetěz (Google, Microsoft, …)
+            if (deeplKlic.isNotBlank() && ted >= deeplPauzaDo) {
+                vysledek = runCatching { deepl(vstup) }.getOrNull()
+                if (vysledek.isNullOrBlank()) deeplPauzaDo = maxOf(deeplPauzaDo, ted + 30_000L) else odkud = "deepl"
+            }
             // 1) Google – 2 pokusy (udržované spojení mohl Google mezitím zavřít)
-            if (ted >= googlePauzaDo) {
+            if (vysledek.isNullOrBlank() && ted >= googlePauzaDo) {
                 vysledek = runCatching { google(vstup) }.getOrNull() ?: runCatching { google(vstup) }.getOrNull()
                 if (vysledek.isNullOrBlank()) { googlePauzaDo = ted + 30_000L; chybGooglu++ } else odkud = "google"
             }
@@ -174,6 +186,51 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
                 .addOnSuccessListener { cesky -> zdroj = "tv"; hotovo(cesky) }
                 .addOnFailureListener { chyba(it.message ?: "Neznámá chyba") }
         }.onFailure { chyba(it.message ?: "překladač zavřený") }
+    }
+
+    /** DeepL, když je zadaný klíč; jinak (nebo když DeepL selže) Google. */
+    private fun deeplNeboGoogle(text: String, cilJazyk: String): String? {
+        if (deeplKlic.isNotBlank()) runCatching { deepl(text, cilJazyk) }.getOrNull()?.let { return it }
+        return google(text, cilJazyk)
+    }
+
+    /**
+     * DeepL API (oficiální, s vlastním klíčem; klíče končící ":fx" patří k bezplatnému plánu Free).
+     * Chyby 403 (špatný klíč) a 456 (vyčerpaná kvóta) se neopakují – DeepL se na 10 minut vynechá.
+     */
+    private fun deepl(text: String, cilJazyk: String = cil): String? {
+        val klic = deeplKlic.trim()
+        if (klic.isEmpty() || System.currentTimeMillis() < deeplPauzaDo) return null
+        val host = if (klic.endsWith(":fx")) "api-free.deepl.com" else "api.deepl.com"
+        val spojeni = URL("https://$host/v2/translate").openConnection() as HttpURLConnection
+        try {
+            spojeni.connectTimeout = 2000
+            spojeni.readTimeout = 3500
+            spojeni.requestMethod = "POST"
+            spojeni.doOutput = true
+            spojeni.setRequestProperty("Authorization", "DeepL-Auth-Key $klic")
+            spojeni.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+            val telo = org.json.JSONObject()
+                .put("text", JSONArray().put(text))
+                .put("source_lang", "EN")
+                .put("target_lang", cilJazyk.uppercase())
+                .toString()
+            spojeni.outputStream.use { it.write(telo.toByteArray(Charsets.UTF_8)) }
+            val kod = spojeni.responseCode
+            if (kod == 403 || kod == 456) {
+                deeplPauzaDo = System.currentTimeMillis() + 10 * 60_000L
+                spojeni.disconnect()
+                return null
+            }
+            if (kod != 200) { spojeni.disconnect(); return null }
+            val json = spojeni.inputStream.bufferedReader().use { it.readText() }
+            // odpověď: {"translations":[{"detected_source_language":"EN","text":"…"}]}
+            return org.json.JSONObject(json).getJSONArray("translations")
+                .getJSONObject(0).optString("text").trim().ifEmpty { null }
+        } catch (e: Exception) {
+            spojeni.disconnect()
+            throw e
+        }
     }
 
     /** Neoficiální adresa Google Překladače (stejnou používají rozšíření do prohlížečů). */
@@ -252,6 +309,7 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
 
     /** Udržuje spojení s Googlem "teplé", aby první věta po pauze nečekala na připojení. */
     fun udrzujSpojeni() {
+        if (deeplKlic.isNotBlank()) return // s DeepL se Google nepingá
         if (System.currentTimeMillis() < googlePauzaDo) return
         if (zavreno) return
         runCatching { sit.execute { runCatching { google("ok") } } }

@@ -122,7 +122,7 @@ const dgram = { createSocket() {
     const s = new EventEmitter();
     s.bind = (port, address, fn) => { assert.equal(port, 41989); s.bound = fn; };
     s.setBroadcast = value => { assert.equal(value, true); };
-    s.send = (data, port, address, callback) => { sent.push({ data: data.toString(), port, address }); callback(null); };
+    s.send = function (data, ...rest) { if (rest.length >= 5) rest = rest.slice(2); const [port, address, callback] = rest; sent.push({ data: data.toString(), port, address }); callback(null); };
     s.close = () => { s.closed = true; };
     sockets.push(s); return s;
 } };

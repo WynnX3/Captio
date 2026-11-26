@@ -5,6 +5,7 @@ var dgram = require("dgram");
 var os = require("os");
 var crypto = require("crypto");
 var parse = require("./protocol").parse;
+var compat = require("./compat");
 var service = new Service(require("./package.json").name);
 require("./switch-input").register(service);
 var subscriptions = {};
@@ -13,6 +14,7 @@ var announceTimer = null;
 var ready = false;
 var storyPeer = null;
 var receiverName = "LG PlayCaption";
+var localAddresses = [];
 var networkReady = false;
 var announcement = null;
 var sender = null;
@@ -43,42 +45,51 @@ function start() {
     socket = receiver;
     function announce() {
         if (socket !== receiver) return;
-        // Po obnovení Wi-Fi/LAN se IP i broadcast mohou změnit bez restartu služby.
-        var addresses = [];
-        var identity = os.hostname();
-        var interfaces = os.networkInterfaces();
-        Object.keys(interfaces).forEach(function (name) {
-            interfaces[name].forEach(function (iface) {
-                if (iface.internal || iface.family !== "IPv4") return;
-                identity += iface.mac;
-                var ip = iface.address.split(".");
-                var mask = iface.netmask.split(".");
-                addresses.push(ip.map(function (part, i) { return Number(part) | (255 ^ Number(mask[i])); }).join("."));
+        try {
+            // Po obnovení Wi-Fi/LAN se IP i broadcast mohou změnit bez restartu služby.
+            var addresses = [];
+            var ips = [];
+            var identity = os.hostname();
+            var interfaces = os.networkInterfaces();
+            Object.keys(interfaces).forEach(function (name) {
+                interfaces[name].forEach(function (iface) {
+                    if (iface.internal || iface.family !== "IPv4") return;
+                    identity += iface.mac;
+                    ips.push(iface.address);
+                    var ip = iface.address.split(".");
+                    var mask = (iface.netmask || "255.255.255.0").split(".");
+                    addresses.push(ip.map(function (part, i) { return Number(part) | (255 ^ Number(mask[i])); }).join("."));
+                });
             });
-        });
-        var id = crypto.createHash("sha256").update(identity).digest("hex").slice(0, 12);
-        var name = "LG PlayCaption · " + id.toUpperCase();
-        var changed = receiverName !== name || networkReady !== (addresses.length > 0);
-        receiverName = name;
-        networkReady = addresses.length > 0;
-        announcement = Buffer.from("PLAYCAPTION_TV\tlg-" + id + "\t" + receiverName + "\t0", "utf8");
-        if (changed) notify({ returnValue:true, ready:ready, networkReady:networkReady, name:receiverName });
-        addresses.forEach(function (address) {
-            receiver.send(announcement, 41988, address, function (error) {
-                if (error) console.error("PlayCaption discovery:", error.code);
+            var id = crypto.createHash("sha256").update(identity).digest("hex").slice(0, 12);
+            var name = "LG PlayCaption · " + id.toUpperCase();
+            var changed = receiverName !== name || networkReady !== (addresses.length > 0) || localAddresses.join() !== ips.join();
+            receiverName = name;
+            networkReady = addresses.length > 0;
+            localAddresses = ips;
+            announcement = compat.bufferFrom("PLAYCAPTION_TV\tlg-" + id + "\t" + receiverName + "\t0");
+            if (changed) notify({ returnValue:true, ready:ready, networkReady:networkReady, name:receiverName, addresses:localAddresses });
+            addresses.forEach(function (address) {
+                compat.send(receiver, announcement, 41988, address, function (error) {
+                    if (error) console.error("PlayCaption discovery:", error.code || error);
+                });
             });
-        });
+        } catch (error) {
+            console.error("PlayCaption announce:", error && error.message);
+            notify({ returnValue: true, diagnostic: "announce: " + (error && error.message) });
+        }
     }
     receiver.on("error", function (error) {
         if (socket !== receiver) return;
-        notify({ returnValue: false, errorText: "Příjem UDP selhal: " + error.code });
+        console.error("PlayCaption UDP:", error.code || error);
+        notify({ returnValue: false, errorText: "Příjem UDP selhal: " + (error.code || error.message) });
         stop();
     });
     receiver.on("message", function (buffer, remote) {
         if (socket !== receiver) return;
         var query = buffer.length === 49 && /^PLAYCAPTION_FIND\t([a-f0-9]{32})$/.exec(buffer.toString("utf8"));
         if (query && ready && announcement) {
-            receiver.send(Buffer.concat([announcement, Buffer.from("\t" + query[1])]), remote.port, remote.address, function () {});
+            compat.send(receiver, Buffer.concat([announcement, compat.bufferFrom("\t" + query[1])]), remote.port, remote.address);
             return;
         }
         var packet = parse(buffer);
@@ -93,7 +104,7 @@ function start() {
             return;
         }
         if (packet.kind === "storyQuery") {
-            receiver.send(Buffer.from("PCA1\t" + packet.id + "\tready"), remote.port, remote.address, function () {});
+            compat.send(receiver, compat.bufferFrom("PCA1\t" + packet.id + "\tready"), remote.port, remote.address);
             return;
         }
         if (sender !== remote.address) storyPeer = null;
@@ -104,11 +115,17 @@ function start() {
     });
     receiver.bind(41989, "0.0.0.0", function () {
         if (socket !== receiver) return;
-        receiver.setBroadcast(true);
-        ready = true;
-        announce();
-        notify({ returnValue: true, ready: true, networkReady: networkReady, name: receiverName });
-        announceTimer = setInterval(announce, 2000);
+        try {
+            receiver.setBroadcast(true);
+            ready = true;
+            announce();
+            notify({ returnValue: true, ready: true, networkReady: networkReady, name: receiverName, addresses: localAddresses });
+            announceTimer = setInterval(announce, 2000);
+        } catch (error) {
+            console.error("PlayCaption bind:", error && error.message);
+            notify({ returnValue: false, errorText: "Spuštění příjmu selhalo: " + (error && error.message) });
+            stop();
+        }
     });
 }
 
@@ -118,8 +135,12 @@ service.register("listen", function (message) {
         return;
     }
     subscriptions[message.uniqueToken] = message;
-    message.respond({ returnValue: true, ready: ready, networkReady: networkReady, name: receiverName });
-    start();
+    message.respond({ returnValue: true, ready: ready, networkReady: networkReady, name: receiverName, addresses: localAddresses });
+    try { start(); }
+    catch (error) {
+        console.error("PlayCaption start:", error && error.message);
+        message.respond({ returnValue: false, errorText: "Start příjmu selhal: " + (error && error.message) });
+    }
 }, function (message) {
     delete subscriptions[message.uniqueToken];
     if (Object.keys(subscriptions).length === 0) stop();
@@ -130,7 +151,7 @@ service.register("storyAck", function (message) {
     if (!socket || !storyPeer || p.id !== storyPeer.id || ["reading", "done"].indexOf(p.state) < 0) {
         message.respond({returnValue:false}); return;
     }
-    socket.send(Buffer.from("PCA1\t" + p.id + "\t" + p.state), storyPeer.port, storyPeer.address, function (error) {
+    compat.send(socket, compat.bufferFrom("PCA1\t" + p.id + "\t" + p.state), storyPeer.port, storyPeer.address, function (error) {
         message.respond({returnValue:!error});
     });
 });
