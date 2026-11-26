@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* Prevzaté z PlayCaption (webos/app/receiver-ui.js, © Adam Růžička) skriptom tizen/sync.py. Zmena: trimEnd nahradený regulárnym výrazom kvôli starším Samsung TV. Neupravovať ručne. */
+/* Prevzaté z PlayCaption (webos/app/receiver-ui.js, © Adam Růžička) skriptom tizen/sync.py. Neupravovať ručne. */
 (function () {
     "use strict";
     window.PlayCaptionReceiverUI = function (document) {
@@ -49,7 +49,7 @@
             if (start && captionPacket.text[start - 1] !== "\n") colors[0] = 0;
             paintCaption(rest.slice(0, end), colors);
             captionOffset += end;
-            var letters = Array.from(rest.slice(0, end).normalize("NFC")).length;
+            var letters = Array.from((rest.slice(0, end).normalize ? rest.slice(0, end).normalize("NFC") : rest.slice(0, end))).length;
             var storyDuration = captionPacket.adjustableTiming ?
                 Math.ceil(Math.max(1500, Math.ceil(letters * 1000 / 18)) * captionPacket.durationPercent * 80 / 10000) :
                 Math.max(1800, Math.ceil(letters * 1000 / 14));
