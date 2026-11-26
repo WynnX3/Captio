@@ -546,6 +546,20 @@ class MainActivity : Activity() {
             r.addView(text(if (telefon) t("napovedyTelefon") else t("napovedyJenMobil"), pismo(12f, 15f), TEXT2), odsazeni(top = 2))
             co.addView(r)
         }
+        // [Fuki] AI překlad (Gemini) a tabulky hotových překladů přímo na hlavní obrazovce
+        co.addView(cara())
+        run {
+            val r = svisle()
+            val ai = tlacitkoSede(textAi()) { nastaveniAi() }
+            aiTlacitko = ai
+            r.addView(ai, odsazeni(top = 4))
+            r.addView(text(t("aiNap"), pismo(12f, 15f), TEXT2), odsazeni(top = 6))
+            val tabulky = text(stavTabulek(), pismo(12f, 15f), TEXT2)
+            tabulkyStav = tabulky
+            r.addView(tabulky, odsazeni(top = 10))
+            r.addView(tlacitkoSede(t("tabulkaNahrat")) { vyberTabulku() }, odsazeni(top = 8))
+            co.addView(r)
+        }
 
         // ---------- tip a poděkování (Chiaki / chiaki-ng, AGPLv3 – musí zůstat)
         val tip = text(t("tipPripojeni"), pismo(12.5f, 15f), TEXT2).apply {
@@ -728,6 +742,99 @@ class MainActivity : Activity() {
         clipChildren = false; clipToPadding = false
         addView(vlevo, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { rightMargin = dp(40) })
         addView(vpravo, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.1f))
+    }
+
+    // ---------------- [Fuki] AI překlad a tabulky na hlavní obrazovce ----------------
+    private var aiTlacitko: TextView? = null
+    private var tabulkyStav: TextView? = null
+    private val KOD_TABULKA = 4711
+
+    private fun textAi(): String {
+        val klic = AiPrekladac.klic(this)
+        val zap = klic.isNotEmpty() && AiPrekladac.povoleno(this)
+        return when { klic.isEmpty() -> t("aiBezKlice"); zap -> t("aiZap"); else -> t("aiVyp") }
+    }
+
+    private fun stavTabulek() =
+        if (Tabulka.pocet > 0) t("tabulkyStav").replace("{n}", Tabulka.pocet.toString()) else t("tabulkyZadne")
+
+    private fun obnovAiATabulky() {
+        aiTlacitko?.text = textAi()
+        tabulkyStav?.text = stavTabulek()
+    }
+
+    /** Okno: zadat / změnit klíč ke Gemini, zapnout / vypnout AI překlad. */
+    private fun nastaveniAi() {
+        val prefs = getSharedPreferences("gamelingo", MODE_PRIVATE)
+        val pole = EditText(this).apply {
+            hint = t("aiKlic")
+            setText(prefs.getString(AiPrekladac.PREF_KLIC, "") ?: "")
+            setSingleLine(true)
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+        }
+        val ramec = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(pole) }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(t("aiNadpis"))
+            .setMessage(t("aiNap"))
+            .setView(ramec)
+            .setPositiveButton(t("aiUlozit")) { _, _ ->
+                prefs.edit().putString(AiPrekladac.PREF_KLIC, pole.text.toString().trim())
+                    .putBoolean(AiPrekladac.PREF_ZAP, true).apply()
+                obnovAiATabulky()
+            }
+            .setNeutralButton(t("aiVypnout")) { _, _ ->
+                prefs.edit().putBoolean(AiPrekladac.PREF_ZAP, false).apply()
+                obnovAiATabulky()
+            }
+            .setNegativeButton(t("aiZrusit"), null)
+            .show()
+    }
+
+    /** Výběr tabulky překladů (systémový výběr souboru – Stažené soubory, Disk…). */
+    private fun vyberTabulku() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        runCatching { startActivityForResult(i, KOD_TABULKA) }
+            .onFailure { android.widget.Toast.makeText(this, t("tabulkaChyba").replace("{e}", it.message ?: ""), android.widget.Toast.LENGTH_LONG).show() }
+    }
+
+    @Deprecated("Activity API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != KOD_TABULKA || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        val jmeno = runCatching {
+            contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) c.getString(0) else null
+            }
+        }.getOrNull() ?: "tabulka.tsv"
+        if (!jmeno.endsWith(".tsv") && !jmeno.endsWith(".tsv.gz")) {
+            android.widget.Toast.makeText(this, t("tabulkaSpatna"), android.widget.Toast.LENGTH_LONG).show()
+            return
+        }
+        android.widget.Toast.makeText(this, t("tabulkaNahravam"), android.widget.Toast.LENGTH_SHORT).show()
+        val slozka = getExternalFilesDir("tabulky") ?: java.io.File(filesDir, "tabulky")
+        Thread {
+            val chyba = runCatching {
+                slozka.mkdirs()
+                val cil = java.io.File(slozka, jmeno.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                contentResolver.openInputStream(uri)!!.use { vstup -> cil.outputStream().use { vstup.copyTo(it) } }
+            }.exceptionOrNull()
+            ui.post {
+                if (chyba != null) {
+                    android.widget.Toast.makeText(this, t("tabulkaChyba").replace("{e}", chyba.message ?: ""), android.widget.Toast.LENGTH_LONG).show()
+                    return@post
+                }
+                Tabulka.znovuNacti(slozka, hotovo = {
+                    ui.post {
+                        android.widget.Toast.makeText(this, t("tabulkaHotovo").replace("{n}", Tabulka.pocet.toString()), android.widget.Toast.LENGTH_LONG).show()
+                        obnovAiATabulky()
+                    }
+                })
+            }
+        }.start()
     }
 
     private fun cara() = View(this).apply { setBackgroundColor(Color.parseColor("#33334A")) }.also {
