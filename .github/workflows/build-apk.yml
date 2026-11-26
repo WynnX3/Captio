@@ -4,7 +4,7 @@ name: Build debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [deepl-lg-fix]
+    branches: [deepl-lg-fix, fuki-funkce]
 jobs:
   build:
     runs-on: ubuntu-latest
