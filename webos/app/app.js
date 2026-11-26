@@ -12,6 +12,8 @@
     var bridge = null;
     var activityBridge = null;
     var activityWarning = "";
+    var activityWarnUntil = 0;
+    var keepAliveError = "";
     var protocolWarning = "";
     var statusText = "";
     var lastActivity = 0;
@@ -36,6 +38,7 @@
     var receiverStartedAt = 0;
     var receiverFailure = false;
     var receiverLabel = "LG PlayCaption";
+    var receiverAddresses = "";
     var receiverVersion = "neznámá";
 
     function updateInfo(now) {
@@ -45,10 +48,11 @@
         var saved = "nezvolen";
         try { saved = localStorage.getItem("playcaption-input") || saved; } catch (error) {}
         var port = /hdmi([1-9][0-9]*)$/.exec(saved);
-        document.getElementById("connection-info").textContent = receiverLabel + " · verze " + receiverVersion + "\n" + state +
+        document.getElementById("connection-info").textContent = receiverLabel + " · verze " + receiverVersion + "\nIP adresa TV: " + (receiverAddresses || "neznámá") + "\n" + state +
             "\nPoslední data: " + (lastDataAt ? Math.max(0, Math.floor((now - lastDataAt) / 1000)) + " s" : "žádná") +
             " · poslední titulek: " + (lastCaptionAt ? Math.max(0, Math.floor((now - lastCaptionAt) / 1000)) + " s" : "žádný") +
             "\nNaposledy vybraný vstup: " + (port ? "HDMI " + port[1] : "nezvolen") +
+            (keepAliveError ? "\nProdloužení překryvu selhalo: " + keepAliveError : "") +
             (otherSender ? "\nPříjem z dalšího zařízení byl odmítnut, původní zdroj je stále aktivní." : "") +
             (hiddenByUser ? "\nTitulky jsou dočasně skryté; Příběhový režim čeká na zobrazení." : "");
     }
@@ -69,11 +73,12 @@
     }
 
     if (controls) {
-        controlButtons = ["change-input", "local-test", "toggle-output", "return-game", "close-app"].map(function (id) { return document.getElementById(id); });
+        controlButtons = ["change-input", "local-test", "toggle-output", "toggle-bg", "return-game", "close-app"].map(function (id) { return document.getElementById(id); });
         controlButtons[0].onclick = function () { showControls(false); configureLaunch({}); };
         controlButtons[1].onclick = function () {
             showControls(false);
             testSubtitle.textContent = "Lokální test zobrazení · Příliš žluťoučký kůň.\nTento text neověřuje spojení ani překlad.";
+            testSubtitle.style.bottom = "";
             testSubtitle.hidden = false;
             testUntil = Date.now() + 5000;
             output.hidden = true;
@@ -86,8 +91,32 @@
             this.textContent = hiddenByUser ? "Znovu zobrazit titulky" : "Dočasně skrýt titulky";
             updateInfo(Date.now());
         };
-        controlButtons[3].onclick = function () { showControls(false); };
-        controlButtons[4].onclick = function () { stop(); window.close(); };
+        // Pozadí titulků: OK přepne na další variantu, volba se pamatuje i po restartu TV.
+        var bgModes = ["Černé", "Poloprůhledné", "Hodně průhledné", "Šedé", "Žádné (text s obrysem)"];
+        var bgMode = 0;
+        try {
+            var storedBg = parseInt(localStorage.getItem("playcaption-bg"), 10);
+            if (storedBg >= 0 && storedBg < bgModes.length) bgMode = storedBg;
+        } catch (error) {}
+        var applyBg = function () {
+            document.body.className = "bg-" + bgMode;
+            controlButtons[3].textContent = "Pozadí titulků: " + bgModes[bgMode] + " · OK = další";
+        };
+        applyBg();
+        controlButtons[3].onclick = function () {
+            bgMode = (bgMode + 1) % bgModes.length;
+            try { localStorage.setItem("playcaption-bg", String(bgMode)); } catch (error) {}
+            applyBg();
+            // Ukázka hned pod nabídkou, ať je vidět, jak titulky vypadnou.
+            testSubtitle.textContent = "Ukázka pozadí titulků: " + bgModes[bgMode];
+            testSubtitle.style.bottom = "2%";   // pod nabídkou, ať se s ní nepřekrývá
+            testSubtitle.hidden = false;
+            testUntil = Date.now() + 4000;
+            output.hidden = true;
+            pauseMaskedStory(Date.now());
+        };
+        controlButtons[4].onclick = function () { showControls(false); };
+        controlButtons[5].onclick = function () { stop(); window.close(); };
         if (typeof XMLHttpRequest !== "undefined") {
             var metadata = new XMLHttpRequest();
             metadata.open("GET", "appinfo.json", true);
@@ -166,7 +195,8 @@
             inputButtons.push(current);
             var saved;
             try { saved = localStorage.getItem("playcaption-input"); } catch (error) {}
-            inputIndex = Math.max(0, devices.findIndex(function (device) { return device.appId === saved; }));
+            inputIndex = 0;
+            for (var d = 0; d < devices.length; d++) if (devices[d].appId === saved) { inputIndex = d; break; }
             inputButtons[inputIndex].focus();
         };
         request.call("luna://com.webos.service.eim/getAllInputStatus", "{}");
@@ -232,14 +262,27 @@
             if (activityBridge !== request) return;
             var result;
             try { result = JSON.parse(raw); } catch (error) { result = {}; }
-            activityWarning = result && result.returnValue === true ? "" :
-                "PlayCaption · LG odmítá prodloužení překryvu, může se po 2 minutách zavřít.";
-            status.textContent = activityWarning || protocolWarning || statusText;
-            status.hidden = !activityWarning && !protocolWarning && Boolean(lastSeen);
+            reportKeepAlive(!(result && result.returnValue === true),
+                result && (result.errorText || result.errorCode) ? String(result.errorText || result.errorCode) : "bez podrobností");
             activityBridge = null;
         };
         // LG zavírá nečinný overlay po 120 s, i když se jeho text průběžně mění.
-        request.call("luna://com.webos.surfacemanager.screenSaver/restartUserActivityTimer", "{}");
+        try { request.call("luna://com.webos.surfacemanager.screenSaver/restartUserActivityTimer", "{}"); }
+        catch (error) { reportKeepAlive(true, "volání vyvolalo výjimku: " + (error && error.message)); }
+    }
+
+    // Selhání prodloužení se ukáže jen na 12 s (při první změně), jinak by zakrývalo titulky.
+    // Důvod zůstává trvale v nabídce (OK / Zpět).
+    function reportKeepAlive(failed, reason) {
+        var now = Date.now();
+        if (!failed) { keepAliveError = ""; activityWarning = ""; }
+        else {
+            if (keepAliveError !== reason) { keepAliveError = reason; activityWarnUntil = now + 12000; }
+            activityWarning = now < activityWarnUntil ?
+                "PlayCaption · LG odmítá prodloužení překryvu (" + reason + "), může se po 2 minutách zavřít." : "";
+        }
+        status.textContent = activityWarning || protocolWarning || statusText;
+        status.hidden = !activityWarning && !protocolWarning && Boolean(lastSeen);
     }
 
     var ackBridge = null;
@@ -273,6 +316,8 @@
             protocolWarning = "PlayCaption LG · Tento přijímač nepodporuje Story. Na zařízení přepni na Standardní režim.";
             showStatus(statusText); updateInfo(Date.now()); return;
         }
+        if (Array.isArray(result.addresses)) receiverAddresses = result.addresses.join(", ");
+        if (result.diagnostic && window.PlayCaptionReport) window.PlayCaptionReport(result.diagnostic);
         if (result.otherSender) { otherSender = true; updateInfo(Date.now()); return; }
         var packet = result.packet;
         if (!packet) {
@@ -280,7 +325,7 @@
             receiverLabel = name; receiverReady = Boolean(result.ready);
             receiverNetworkReady = result.networkReady !== false;
             if (receiverReady) receiverFailure = false;
-            showStatus(result.ready && !receiverNetworkReady ? "PlayCaption LG · Čekám na síť TV. Zkontroluj Wi-Fi nebo síťový kabel · OK / Zpět = nabídka" : result.ready ? "PlayCaption LG · Čekám na zařízení. Vyber „" + name + "“ · OK / Zpět = nabídka" : receiverFailure ? statusText : "PlayCaption LG · Spouštím příjem…");
+            showStatus(result.ready && !receiverNetworkReady ? "PlayCaption LG · Čekám na síť TV. Zkontroluj Wi-Fi nebo síťový kabel · OK / Zpět = nabídka" : result.ready ? "PlayCaption LG · Čekám na zařízení. Vyber „" + name + "“ · IP TV: " + (receiverAddresses || "?") + " · OK / Zpět = nabídka" : receiverFailure ? statusText : "PlayCaption LG · Spouštím příjem…");
             return;
         }
         var now = Date.now();
@@ -357,6 +402,11 @@
                 receiverUI.tick(now);
             }
             if (now - lastActivity >= 45000) keepOverlayOpen();
+            if (activityWarning && now >= activityWarnUntil) {
+                activityWarning = "";
+                status.textContent = protocolWarning || statusText;
+                status.hidden = !protocolWarning && Boolean(lastSeen);
+            }
             if (now >= subtitleUntil) subtitle.hidden = true;
             if (now >= hintUntil) hint.hidden = true;
             if (testSubtitle && now >= testUntil) testSubtitle.hidden = true;

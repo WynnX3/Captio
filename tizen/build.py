@@ -25,7 +25,7 @@ def main():
     service = (APP / "service/service.js").read_text(encoding="utf8")
     assert re.search(r'var VERZIA = "([^"]+)";', service).group(1) == version, "Nesedí verzia služby a config.xml"
     subprocess.run([sys.executable, str(HERE / "sync.py"), "--check"], check=True)
-    for source in ["app/js/main.js", "app/js/prijimac-ui.js", "app/service/protocol.js", "app/service/service.js"]:
+    for source in ["app/js/main.js", "app/js/prijimac-ui.js", "app/service/protocol.js", "app/service/compat.js", "app/service/service.js"]:
         subprocess.run(["node", "--check", source], cwd=HERE, check=True)
     subprocess.run(["node", "test/test.cjs"], cwd=HERE, check=True)
 

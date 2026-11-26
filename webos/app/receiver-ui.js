@@ -48,7 +48,7 @@
             if (start && captionPacket.text[start - 1] !== "\n") colors[0] = 0;
             paintCaption(rest.slice(0, end), colors);
             captionOffset += end;
-            var letters = Array.from(rest.slice(0, end).normalize("NFC")).length;
+            var letters = Array.from((rest.slice(0, end).normalize ? rest.slice(0, end).normalize("NFC") : rest.slice(0, end))).length;
             var storyDuration = captionPacket.adjustableTiming ?
                 Math.ceil(Math.max(1500, Math.ceil(letters * 1000 / 18)) * captionPacket.durationPercent * 80 / 10000) :
                 Math.max(1800, Math.ceil(letters * 1000 / 14));
@@ -184,7 +184,7 @@
 
         this.tick = function (now) {
             if (captionPacket && (!storyMode || !storyPaused) && now < captionUntil && now >= captionNext) {
-                if (captionOffset < captionPacket.text.trimEnd().length) nextCaption(now);
+                if (captionOffset < captionPacket.text.replace(/\s+$/, "").length) nextCaption(now);
                 else if (storyMode) { storyDone = true; captionPacket = null; subtitle.hidden = true; }
             }
             if (now >= choicesUntil) choices.hidden = true;

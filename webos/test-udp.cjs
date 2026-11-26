@@ -32,7 +32,9 @@ const { once } = require('node:events');
                         assert.equal(port, 41989);
                         bind(0, '127.0.0.1', callback);
                     };
-                    socket.send = (data, port, host, callback) => {
+                    socket.send = (data, ...rest) => {
+                        if (rest.length >= 5) rest = rest.slice(2);
+                        const [port, host, callback] = rest;
                         if (port === 41988) {
                             assert.equal(host, '127.255.255.255');
                             send(data, discovery.address().port, '127.0.0.1', callback);

@@ -15,7 +15,7 @@ const nodes=Object.fromEntries([...html.matchAll(/id="([^"]+)"/g)].map(m=>[m[1],
 nodes.output.hidden=false;
 const listeners={},bridges=[],intervals=new Set();let input='com.webos.app.hdmi3';
 function Bridge(){bridges.push(this);this.call=(uri,payload)=>{this.uri=uri;this.payload=JSON.parse(payload);if(uri.endsWith("/storyAck"))this.onservicecallback("{\"returnValue\":true}")};this.cancel=()=>{this.cancelled=true};}
-const document={documentElement:{clientHeight:1080},getElementById:id=>nodes[id],createElement:()=>new Element(),
+const document={documentElement:{clientHeight:1080},body:{},getElementById:id=>nodes[id],createElement:()=>new Element(),
     createTextNode:t=>({textContent:t}),addEventListener:(n,f)=>{listeners[n]=f}};
 function XHR(){this.open=()=>{};this.send=()=>{this.responseText=fs.readFileSync(__dirname+'/app/appinfo.json','utf8');this.onload()};}
 const window={PalmSystem:{launchParams:'{"resumeOverlay":true}'},close:()=>closed++,addEventListener:(n,f)=>{listeners[n]=f}};
