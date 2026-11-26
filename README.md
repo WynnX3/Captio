@@ -1,3 +1,17 @@
+# PlayCaption – experimentální fork (DeepL + LG webOS 3.x)
+
+> **Neoficiální fork, pokusy.** Větev `deepl-lg-fix`. Nejde o oficiální verzi autora (Adam Růžička), původní projekt je [AdamRuzick4/PlayCaption-app](https://github.com/AdamRuzick4/PlayCaption-app).
+
+Co se v tomhle forku zkouší:
+
+- **Překlad přes DeepL místo Googlu.** V aplikaci na hlavní obrazovce u jazyka tlačítko „DeepL“ a vlastní API klíč (DeepL API Free, klíč končí na `:fx`). Bez klíče se aplikace chová jako původní; při chybě nebo vyčerpaném limitu se použije dosavadní řetěz (Google, Microsoft, MyMemory).
+- **Přijímač pro starší LG televize s webOS 3.x** (testováno na LG 55SJ800V, webOS 3.9.3). Původní přijímač se na nich nespojil: starý Node.js a starý prohlížeč (Chromium 38). Upraveno: kompatibilita (`compat.js`), hláška o prodloužení překryvu zmizí po chvíli, v menu přijímače jde změnit pozadí titulků.
+- **Jiné ID aplikace** (`cz.titulky.tv.deepl`, název „PlayCaption DeepL“), takže jde nainstalovat vedle originálu.
+
+Sestavení APK: záložka Actions → Build debug APK (spustí se samo při pushi do větve `deepl-lg-fix`), hotový soubor je dole v Artifacts. Aplikace a změny nejsou oficiálně podporované a jsou vyvíjené s pomocí AI.
+
+---
+
 # PlayCaption
 
 © 2026 Adam Růžička. Licence GNU AGPLv3 (viz níže).
