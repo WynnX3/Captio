@@ -862,7 +862,7 @@ class RemotePlayService : Service() {
             posledniOtisk = null; otiskMinulehoSnimku = null
         }
         val odX = if (rucni != null) (sirkaObrazu * rucni[0]).toInt().and(1.inv()).toFloat() else sirkaObrazu * (1 - STRED_SIRKA) / 2
-        val odY = if (rucni != null) (vyskaObrazu * rucni[1]).toInt().and(1.inv()).toFloat() else vyskaObrazu * (1 - SPODNI_CAST)
+        val odY = if (rucni != null) (vyskaObrazu * rucni[1]).toInt().and(1.inv()).toFloat() else vyskaObrazu * (1 - spodniCast)
         val vyrez = try { ziskejVyrez() } catch (e: Throwable) { obsazeno[c].set(false); throw e }
         // na obrazovce se nic nezměnilo (pořád stejný titulek) → nečíst znovu,
         // čtečka je pak volná a nový titulek přečte hned, jak se objeví
@@ -1558,11 +1558,13 @@ class RemotePlayService : Service() {
         return Pas(b, 0, 1f)
     }
 
+    private val spodniCast get() = if (telefon) SPODNI_CAST_TELEFON else SPODNI_CAST
+
     private fun pasSTextem(v: Vyrez, omezeni: IntRange? = null): Pas? {
         val w = v.w; val h = v.h; val jas = v.jas
         var prvni = -1; var posledni = -1
         // úplně dole bývá úkol mise / nápověda ("Catch up to Micah") – tu oblast nečíst
-        val konec = ((DOLNI_HRANICE - (1 - SPODNI_CAST)) / SPODNI_CAST * h).toInt().coerceIn(1, h)
+        val konec = ((DOLNI_HRANICE - (1 - spodniCast)) / spodniCast * h).toInt().coerceIn(1, h)
         val zacatekY = omezeni?.first ?: 0
         val konecY = omezeni?.let { minOf(it.last + 1, konec) } ?: konec
         for (y in zacatekY until konecY) {
@@ -1718,7 +1720,7 @@ class RemotePlayService : Service() {
 
     /**
      * Ze snímku YUV vyřízne oblast titulků.
-     * Oblast = spodních [SPODNI_CAST] obrazu, jen prostředních [STRED_SIRKA] šířky
+     * Oblast = spodních [spodniCast] obrazu, jen prostředních [STRED_SIRKA] šířky
      * (po stranách bývá ovládání, mapa a ukazatele – ty číst nechceme).
      */
     private fun vyrizni(img: android.media.Image): Vyrez {
@@ -1726,7 +1728,7 @@ class RemotePlayService : Service() {
         val h = img.height
         val odX = (celaSirka * (1 - STRED_SIRKA) / 2).toInt() and 1.inv() // sudé kvůli barvám
         val w = (celaSirka * STRED_SIRKA).toInt()
-        val od = (h * (1 - SPODNI_CAST)).toInt() and 1.inv()
+        val od = (h * (1 - spodniCast)).toInt() and 1.inv()
         val vyska = h - od
 
         // jas (Y)
@@ -2054,7 +2056,7 @@ class RemotePlayService : Service() {
         } else {
             odX = (celaSirka * (1 - STRED_SIRKA) / 2).toInt() and 1.inv()
             w = (celaSirka * STRED_SIRKA).toInt() and 1.inv()
-            od = (h * (1 - SPODNI_CAST)).toInt() and 1.inv()
+            od = (h * (1 - spodniCast)).toInt() and 1.inv()
             vyska = (h - od) and 1.inv()
         }
         val barvy = gl.precti(odX, od, w, vyska)
@@ -2221,7 +2223,7 @@ class RemotePlayService : Service() {
             } else {
                 odX = (celaSirka * (1 - STRED_SIRKA) / 2).toInt() and 1.inv()
                 w = (celaSirka * STRED_SIRKA).toInt() and 1.inv()
-                od = (h * (1 - SPODNI_CAST)).toInt() and 1.inv()
+                od = (h * (1 - spodniCast)).toInt() and 1.inv()
                 vyska = (h - od) and 1.inv()
             }
             val jas = ByteArray(w * vyska)
@@ -2552,6 +2554,8 @@ class RemotePlayService : Service() {
          *  Při 2000 se titulky v akci rozmazávaly; telefon i 5 GHz Wi-Fi 5000 zvládnou bez problému. */
         const val DATOVY_TOK_TELEFON = 5000
         const val SPODNI_CAST = 0.3f
+        /** [Fuki+] Telefon čte víc obrazu: v RDR2 se dialogy ukazují i ve výšce kolem 65 % obrazu (pod 70 % se ztrácely). */
+        const val SPODNI_CAST_TELEFON = 0.45f
         const val STRED_SIRKA = 0.9f
         /** Replika nevisí na obrazovce déle než tohle – co visí déle, je nápověda/menu. */
         const val MAX_DELKA_TITULKU_MS = 15_000L
