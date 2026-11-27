@@ -870,7 +870,10 @@ class RemotePlayService : Service() {
         val stary = posledniOtisk
         statistika(zacatek)
         // (když minule nebylo nic, kontrolovat stejnou obrazovku méně často → čtečka je volná pro nový titulek)
-        if (stary != null && zacatek - posledniCteniKdy < 3000 && stejny(stary, otisk)) {
+        // [Fuki+] hrubý otisk obrazu nepozná, že se v bílém titulku změnil text (nová věta na stejném místě vypadá skoro
+        // stejně) → po přečtení se 3 s nečetlo a krátká věta zmizela dřív. Telefon proto kontroluje obraz častěji.
+        val preskocitDo = if (telefon) PRESKOC_STEJNE_TELEFON_MS else 3000L
+        if (stary != null && zacatek - posledniCteniKdy < preskocitDo && stejny(stary, otisk)) {
             stSkipStejne++
             // obraz se nezměnil → minulý titulek (když nějaký byl) pořád visí
             if (!posledniPrazdne) predchoziVidenKdy = zacatek
@@ -2565,6 +2568,8 @@ class RemotePlayService : Service() {
         /** Slabá televize: dívat se na obraz méně často. */
         const val INTERVAL_MS_USPORA = 600L
         const val INTERVAL_MS_TELEFON = 100L
+        /** Telefon: nejdřív za tuto dobu se může přeskočit čtení "beze změny" (jinak se ztrácejí rychlé repliky za sebou). */
+        const val PRESKOC_STEJNE_TELEFON_MS = 400L
 
         /** Jména postav, která překladač překládá jako běžná slova. */
         val CHYBNA_JMENA = listOf(
