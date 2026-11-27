@@ -164,6 +164,10 @@ object Zaznam {
         val tlacitka = mutableListOf<View>()
         tlacitka += tlacitko(t("diagZacatek")) { posuv.smoothScrollTo(0, 0); posuv.requestFocus() }
         tlacitka += tlacitko(t("diagKonec")) { posuv.post { posuv.fullScroll(View.FOCUS_DOWN) } }
+        tlacitka += tlacitko("📷 Uložit snímky čtečky") {
+            val zprava = LadeniSnimku.uloz(a)
+            android.widget.Toast.makeText(a, zprava, android.widget.Toast.LENGTH_LONG).show()
+        }
         if (sVyvojem) tlacitka += tlacitko("Vývoj") { dlg.dismiss(); a.startActivity(Intent(a, VyvojActivity::class.java)) }
         tlacitka += tlacitko(t("diagZavrit")) { dlg.dismiss() }
         tlacitka.forEach { b ->

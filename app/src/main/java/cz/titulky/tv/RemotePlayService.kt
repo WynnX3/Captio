@@ -963,6 +963,8 @@ class RemotePlayService : Service() {
                 val titulek = Ctecka.Titulek(surovy.repliky, surovy.box?.let { pas.zpet(it) },
                     surovy.radku, surovy.jmenaBoxy.map { r -> r?.let { pas.zpet(it) } })
                 val text = titulek.text
+                // [ladění] co čtečka dostala (výřez + kolik řádků přečetla) → tlačítko v Záznamu to uloží jako obrázek
+                LadeniSnimku.pridej(titulek.radku, if (uzkyPas) "pruh" else "oblast", pas.bitmapa)
                 // spodní nápověda / úkol mise → zvlášť, žlutě
                 // jistá nápověda ("Hold … to …") → zapamatovat si její výšku
                 val boxNapovedy = surovy.napovedaBox?.let { pas.zpet(it) }
