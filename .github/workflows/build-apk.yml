@@ -1,10 +1,17 @@
 # Ruční sestavení ladicí verze APK na GitHubu (Actions → Build PlayCaptionAI APK).
 # Hotový soubor je pak v dolní části běhu v sekci "Artifacts".
 name: Build PlayCaptionAI APK
+# V seznamu běhů se ukáže popis změny (u pushe text commitu, u ručního spuštění zadaný popis), ne jen název workflow.
+run-name: ${{ inputs.popis || github.event.head_commit.message || github.ref_name }}
 on:
   workflow_dispatch:
+    inputs:
+      popis:
+        description: "Popis sestavení (ukáže se v seznamu běhů)"
+        required: false
+        type: string
   push:
-    branches: [deepl-lg-fix, fuki-funkce]
+    branches: [deepl-lg-fix, fuki-funkce, tablet-ui]
 jobs:
   build:
     runs-on: ubuntu-latest
