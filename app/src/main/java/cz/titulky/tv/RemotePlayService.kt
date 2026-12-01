@@ -2562,7 +2562,7 @@ class RemotePlayService : Service() {
         const val DATOVY_TOK_TELEFON = 5000
         const val SPODNI_CAST = 0.3f
         /** [Fuki+] Telefon čte víc obrazu: v RDR2 se dialogy ukazují i ve výšce kolem 65 % obrazu (pod 70 % se ztrácely). */
-        const val SPODNI_CAST_TELEFON = 0.45f
+        const val SPODNI_CAST_TELEFON = 0.3f
         const val STRED_SIRKA = 0.9f
         /** Replika nevisí na obrazovce déle než tohle – co visí déle, je nápověda/menu. */
         const val MAX_DELKA_TITULKU_MS = 15_000L
