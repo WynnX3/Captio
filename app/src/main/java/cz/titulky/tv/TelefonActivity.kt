@@ -342,8 +342,13 @@ class TelefonActivity : Activity() {
      * Malá "televize" s polohou titulků: tažením prstem se titulky posunou,
      * posuvníky změní šířku a velikost písma. Vše se hned ukáže i na skutečné televizi.
      */
+    /** Vybraná záložka v Úpravách (zůstane i po překreslení). */
+    private var upravyZalozka = 0
+
     private fun postavUpravy(): LinearLayout {
         nactiRozvrh()
+        // záložky: začátek každé skupiny ovládacích prvků (index mezi potomky panelu)
+        val hranice = mutableListOf<Pair<String, Int>>()
         val zelena = Color.parseColor("#3CFF6E")
         val obal = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -523,6 +528,7 @@ class TelefonActivity : Activity() {
             setPadding(dp(4), dp(6), 0, 0)
         })
 
+        hranice += "Titulky" to obal.childCount
         // ---- poloha českých titulků (zelený box) + zámeček
         val radekZeleny = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         radekZeleny.addView(TextView(this).apply {
@@ -548,6 +554,17 @@ class TelefonActivity : Activity() {
             })
         }
 
+        obal.addView(TextView(this).apply {
+            text = t("tvVychozi")
+            textSize = 13f
+            setTextColor(Color.parseColor("#888888"))
+            setPadding(0, dp(8), 0, 0)
+            setOnClickListener {
+                rozvrh = floatArrayOf(0.5f, 0.93f, 0.62f, 1f)
+                ulozAPosliRozvrh(); obnovUpravy()
+            }
+        })
+        hranice += "Čtení" to obal.childCount
         // ---- čtení titulků: automaticky / ručně (modrý rámeček) + zámeček vedle
         val radekModry = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         radekModry.addView(TextView(this).apply {
@@ -601,6 +618,7 @@ class TelefonActivity : Activity() {
                 { zmenModry(null, it / 100f) }, { ulozAPosliOblastTitulku() })
         }
 
+        hranice += "Volby" to obal.childCount
         // ---- volby odpovědí: vypínač + zámeček + velikost žlutého rámečku
         val radekZluty = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         radekZluty.addView(TextView(this).apply {
@@ -709,6 +727,7 @@ class TelefonActivity : Activity() {
                 { zmenRamecek(null, it / 100f) }, { ulozAPosliVolby() })
         }
 
+        hranice += "Překlad" to obal.childCount
         // ---- [Fuki] AI překlad (Gemini): klíč a vypínač + stav tabulek
         obal.addView(TextView(this).apply {
             val klic = AiPrekladac.klic(this@TelefonActivity)
@@ -739,16 +758,40 @@ class TelefonActivity : Activity() {
             setOnClickListener { vyberTabulku() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
-        obal.addView(TextView(this).apply {
-            text = t("tvVychozi")
-            textSize = 13f
-            setTextColor(Color.parseColor("#888888"))
-            setPadding(0, dp(8), 0, 0)
-            setOnClickListener {
-                rozvrh = floatArrayOf(0.5f, 0.93f, 0.62f, 1f)
-                ulozAPosliRozvrh(); obnovUpravy()
+        // ---- lišta záložek: ovládání rozdělené do skupin, ať se nemusí posouvat jedna dlouhá stránka
+        if (hranice.size >= 2) {
+            val konec = obal.childCount
+            val skupiny = hranice.mapIndexed { i, (nazev, od) -> Triple(nazev, od + 1, (hranice.getOrNull(i + 1)?.second ?: konec) + 1) }
+            val lista = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val stitky = mutableListOf<TextView>()
+            upravyZalozka = upravyZalozka.coerceIn(0, skupiny.size - 1)
+            fun zobraz(k: Int) {
+                upravyZalozka = k
+                skupiny.forEachIndexed { idx, (_, od, doo) ->
+                    for (j in od until doo) obal.getChildAt(j).visibility = if (idx == k) View.VISIBLE else View.GONE
+                }
+                stitky.forEachIndexed { idx, v ->
+                    v.setTextColor(if (idx == k) Color.BLACK else Color.WHITE)
+                    v.background = zaobleni(if (idx == k) Color.parseColor("#FFD400") else Color.parseColor("#333338"))
+                }
             }
-        })
+            skupiny.forEachIndexed { idx, (nazev, _, _) ->
+                val v = TextView(this).apply {
+                    text = nazev
+                    textSize = if (jeTablet) 17f else 14f
+                    typeface = Typeface.DEFAULT_BOLD
+                    gravity = Gravity.CENTER
+                    setPadding(dp(6), dp(if (jeTablet) 12 else 9), dp(6), dp(if (jeTablet) 12 else 9))
+                    setOnClickListener { zobraz(idx) }
+                }
+                stitky += v
+                lista.addView(v, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { if (idx > 0) leftMargin = dp(6) })
+            }
+            obal.addView(lista, hranice[0].second, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(12); bottomMargin = dp(4)
+            })
+            zobraz(upravyZalozka)
+        }
         return obal
     }
 
