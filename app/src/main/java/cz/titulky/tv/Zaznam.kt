@@ -2,6 +2,9 @@ package cz.titulky.tv
 
 import android.app.Activity
 import android.app.Dialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -11,6 +14,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -73,7 +77,13 @@ object Zaznam {
         fun t(k: String) = Texty.t(jazyk, k)
         val d = a.resources.displayMetrics.density
         fun px(x: Int) = (x * d).toInt()
-        val telefon = Rezim.jeTelefon(a)
+        // tablet (nejmenší strana ≥ 600 dp) má velké okno i velké písmo jako televize, ne drobné jako telefon
+        val tablet = a.resources.configuration.smallestScreenWidthDp >= 600
+        val telefon = Rezim.jeTelefon(a) && !tablet
+        // úzká obrazovka (telefon nebo tablet na výšku): nápověda nad tlačítky
+        val uzke = a.resources.configuration.screenWidthDp < 760
+        val nastaveni = a.getSharedPreferences("gamelingo", Context.MODE_PRIVATE)
+        var pismo = nastaveni.getFloat("zaznamPismo", if (telefon) 11f else if (tablet) 16f else 13f).coerceIn(9f, 30f)
         val dlg = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
         val zluta = Color.parseColor("#FFC24B")
         val seda = Color.parseColor("#A8A8B3")
@@ -90,7 +100,8 @@ object Zaznam {
         val pozice = TextView(a).apply { textSize = 13f; setTextColor(seda) }
         val zaznamText = TextView(a).apply {
             this.text = obsah
-            textSize = if (telefon) 11f else 13f
+            textSize = pismo
+            setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
             setTextColor(Color.parseColor("#D8D8E0"))
             setLineSpacing(0f, 1.2f)
@@ -112,6 +123,12 @@ object Zaznam {
                 .replace("{z}", pocetRadku.toString())
         }
         posuv.viewTreeObserver.addOnScrollChangedListener { obnovPozici() }
+        fun zmenPismo(rozdil: Float) {
+            pismo = (pismo + rozdil).coerceIn(9f, 30f)
+            zaznamText.textSize = pismo
+            nastaveni.edit().putFloat("zaznamPismo", pismo).apply()
+            posuv.post { obnovPozici() }
+        }
         posuv.setOnKeyListener { _, kod, ev ->
             if (ev.action != KeyEvent.ACTION_DOWN) return@setOnKeyListener false
             val krok = zaznamText.lineHeight * 3
@@ -156,31 +173,55 @@ object Zaznam {
         koren.addView(hlava)
         koren.addView(posuv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f).apply { topMargin = px(14) })
 
-        val pata = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        pata.addView(TextView(a).apply {
-            this.text = if (telefon) t("diagOvladaniTel") else t("diagOvladani")
+        val napovedaText = TextView(a).apply {
+            this.text = if (telefon || tablet) t("diagOvladaniTel") else t("diagOvladani")
             textSize = 15f; typeface = Typeface.DEFAULT_BOLD; setTextColor(zluta)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
         val tlacitka = mutableListOf<View>()
+        tlacitka += tlacitko("A−") { zmenPismo(-1f) }
+        tlacitka += tlacitko("A+") { zmenPismo(1f) }
         tlacitka += tlacitko(t("diagZacatek")) { posuv.smoothScrollTo(0, 0); posuv.requestFocus() }
         tlacitka += tlacitko(t("diagKonec")) { posuv.post { posuv.fullScroll(View.FOCUS_DOWN) } }
+        tlacitka += tlacitko("📋 Kopírovat") {
+            runCatching {
+                val schranka = a.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                schranka.setPrimaryClip(ClipData.newPlainText("Záznam", obsah))
+                android.widget.Toast.makeText(a, "Záznam zkopírován", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
         tlacitka += tlacitko("📷 Uložit snímky čtečky") {
             val zprava = LadeniSnimku.uloz(a)
             android.widget.Toast.makeText(a, zprava, android.widget.Toast.LENGTH_LONG).show()
         }
         if (sVyvojem) tlacitka += tlacitko("Vývoj") { dlg.dismiss(); a.startActivity(Intent(a, VyvojActivity::class.java)) }
         tlacitka += tlacitko(t("diagZavrit")) { dlg.dismiss() }
-        tlacitka.forEach { b ->
-            pata.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(10) })
+        val radekTlacitek = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        tlacitka.forEachIndexed { i, b ->
+            radekTlacitek.addView(b, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                if (i > 0) leftMargin = px(10)
+            })
         }
-        if (telefon) {
-            // telefon: nápověda nad tlačítky, ať se vejde
+        // řádek tlačítek jde posouvat do stran, ať se vejde na každou obrazovku
+        val posuvTlacitek = HorizontalScrollView(a).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(radekTlacitek)
+        }
+        val pata = LinearLayout(a)
+        if (uzke) {
             pata.orientation = LinearLayout.VERTICAL
-            pata.gravity = Gravity.END
+            pata.addView(napovedaText, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = px(8) })
+            pata.addView(posuvTlacitek, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        } else {
+            pata.orientation = LinearLayout.HORIZONTAL
+            pata.gravity = Gravity.CENTER_VERTICAL
+            pata.addView(napovedaText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            pata.addView(posuvTlacitek, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         koren.addView(pata, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(12) })
 
         dlg.setContentView(koren)
+        // okno přes celou obrazovku (na tabletu se jinak mohlo zobrazit jen jako malé okno)
+        dlg.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         dlg.show()
         posuv.post { posuv.requestFocus(); obnovPozici() }
     }

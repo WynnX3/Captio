@@ -52,6 +52,15 @@ class TelefonActivity : Activity() {
     /** Telefon je otočený na šířku a titulky se ukazují jen v telefonu → černá obrazovka jen s titulky. */
     private var naSirku = false
 
+    /** Tablet: nejmenší strana obrazovky aspoň 600 dp. */
+    private val jeTablet get() = resources.configuration.smallestScreenWidthDp >= 600
+    /** Svislé rozložení (výchozí) a dvousloupcové pro tablet na šířku, když titulky jdou do televize. */
+    private lateinit var korenSvisle: LinearLayout
+    private lateinit var levySloupec: LinearLayout
+    private lateinit var levyPosuv: android.widget.ScrollView
+    private lateinit var sloupce: LinearLayout
+    private var rozdeleno = false
+
     /** Velikosti písma – ťuknutím na text se přepínají. */
     private val VELIKOSTI = floatArrayOf(28f, 36f, 46f)
     private var velikost: Int
@@ -77,6 +86,7 @@ class TelefonActivity : Activity() {
         Propojeni.Vysilac.trvaleOblast = Volby.zapnuto && Volby.ukazatNaTv
         Propojeni.Vysilac.upravujiOblast(Volby.oblast, ukazat = false)
         postav()
+        slozRozlozeni()
         // spuštěno rovnou na šířku (jen telefon) → hned černá obrazovka s titulky
         prepniSirku(resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
             Propojeni.Vysilac.cilIp == null)
@@ -1043,20 +1053,67 @@ class TelefonActivity : Activity() {
             addView(napoveda, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(tip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
+        korenSvisle = koren
         setContentView(koren)
+    }
+
+    // ---------------------------------------------------------------- tablet na šířku: dva sloupce
+
+    private fun maRozdelit() = jeTablet &&
+        resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
+        Propojeni.Vysilac.cilIp != null
+
+    /**
+     * Tablet na šířku a titulky jdou do televize: vlevo stav a ovládání, vpravo nastavení titulků
+     * (ať se nemusí posouvat). Jinak je vše pod sebou jako dřív.
+     */
+    private fun slozRozlozeni() {
+        if (!::korenSvisle.isInitialized || !::horniPanel.isInitialized) return
+        val chci = maRozdelit()
+        if (chci == rozdeleno) return
+        val doTv = Propojeni.Vysilac.cilIp != null
+        val celaSirka = ViewGroup.LayoutParams.MATCH_PARENT
+        val podleObsahu = ViewGroup.LayoutParams.WRAP_CONTENT
+        listOf<View>(horniPanel, obalTitulku, posunUprav, napoveda, tip).forEach { v -> (v.parent as? ViewGroup)?.removeView(v) }
+        if (chci) {
+            if (!::sloupce.isInitialized) {
+                levySloupec = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                levyPosuv = android.widget.ScrollView(this).apply { addView(levySloupec) }
+                sloupce = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.BLACK) }
+            }
+            levySloupec.removeAllViews()
+            sloupce.removeAllViews()
+            levySloupec.addView(horniPanel, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            levySloupec.addView(obalTitulku, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            levySloupec.addView(napoveda, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            levySloupec.addView(tip, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            sloupce.addView(levyPosuv, LinearLayout.LayoutParams(dp(400), celaSirka))
+            sloupce.addView(posunUprav, LinearLayout.LayoutParams(0, celaSirka, 1f))
+            setContentView(sloupce)
+        } else {
+            korenSvisle.removeAllViews()
+            korenSvisle.addView(horniPanel, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            korenSvisle.addView(obalTitulku, if (doTv) LinearLayout.LayoutParams(celaSirka, podleObsahu) else LinearLayout.LayoutParams(celaSirka, 0, 1f))
+            korenSvisle.addView(posunUprav, if (doTv) LinearLayout.LayoutParams(celaSirka, 0, 1f) else LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            korenSvisle.addView(napoveda, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            korenSvisle.addView(tip, LinearLayout.LayoutParams(celaSirka, podleObsahu))
+            setContentView(korenSvisle)
+        }
+        rozdeleno = chci
     }
 
     // ---------------------------------------------------------------- na šířku (jen titulky v telefonu)
 
     /** Do televize → jen na výšku. Jen telefon → otáčí se podle telefonu. */
     private fun nastavOtaceni(doTv: Boolean) {
-        val chci = if (doTv) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        val chci = if (doTv && !jeTablet) android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
                    else android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR
         runCatching { if (requestedOrientation != chci) requestedOrientation = chci }
     }
 
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        slozRozlozeni()
         prepniSirku(newConfig.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
             Propojeni.Vysilac.cilIp == null)
     }
@@ -1161,6 +1218,7 @@ class TelefonActivity : Activity() {
                     posunUprav.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 }
                 posunUprav.visibility = if (doTv) View.VISIBLE else View.GONE
+                slozRozlozeni()
                 if (doTv) Propojeni.Vysilac.nastavRozvrh(rozvrh.copyOf())
                 window.attributes = window.attributes.apply {
                     screenBrightness = if (doTv) 0.05f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
