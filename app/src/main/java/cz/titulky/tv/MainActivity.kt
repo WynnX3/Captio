@@ -147,7 +147,7 @@ class MainActivity : Activity() {
                 if (podil < 1f) ui.postDelayed(this, 30)
                 // poprvé: nejdřív výběr jazyka, uvítání až potom (ve zvoleném jazyce)
                 else if (nast.jazyk == null) ukazJazyk()
-                else if (maUkazatBetu()) ukazBetu() else pokracuj()
+                else pokracuj()
             }
         }
         ui.post(krok)
@@ -159,15 +159,6 @@ class MainActivity : Activity() {
 
     private val verze by lazy { runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: "" }
     private val prefsBeta by lazy { getSharedPreferences("beta", MODE_PRIVATE) }
-
-    /** Uvítání ukázat při prvních 3 spuštěních každé verze. */
-    private fun maUkazatBetu(): Boolean {
-        val klic = "uvitani_$verze"
-        val kolikrat = prefsBeta.getInt(klic, 0)
-        if (kolikrat >= 3) return false
-        prefsBeta.edit().putInt(klic, kolikrat + 1).apply()
-        return true
-    }
 
     /** Malá značka "BETA 0.9" do pravého horního rohu. */
     private fun betaZnacka() = TextView(this).apply {
@@ -182,54 +173,6 @@ class MainActivity : Activity() {
         }
         setPadding(dp(16), dp(4), dp(16), dp(4))
     }
-
-    private fun ukazBetu() {
-        obrazovka = "beta"
-        okBtn = null
-        val zelena = Color.parseColor("#3CFF6E")
-        val box = svisle().apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            background = zaobleni(Color.parseColor("#111116"), 26f, zelena)
-            setPadding(dp(54), dp(30), dp(54), dp(30))
-        }
-        box.addView(text(t("betaNadpis"), 34f, zelena, tucne = true).apply { gravity = Gravity.CENTER })
-        val radek = vodorovne().apply { gravity = Gravity.CENTER_VERTICAL }
-        radek.addView(text(t("betaText"), 21f, Color.parseColor("#E8E8EE")).apply {
-            gravity = Gravity.CENTER
-            setLineSpacing(0f, 1.3f)
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        // QR na Facebook skupinu (jen na televizi – telefon by skenoval sám sebe)
-        if (!telefon && SKUPINA_URL.isNotEmpty()) {
-            val q = svisle().apply { gravity = Gravity.CENTER_HORIZONTAL }
-            q.addView(ImageView(this).apply {
-                setImageBitmap(PrihlaseniTelefonem.qr(SKUPINA_URL, 400))
-                background = zaobleni(Color.WHITE, 14f)
-                setPadding(dp(8), dp(8), dp(8), dp(8))
-            }, LinearLayout.LayoutParams(dp(190), dp(190)))
-            q.addView(text(t("betaSkupina"), 15f, TEXT2).apply { gravity = Gravity.CENTER }, odsazeni(top = 8))
-            radek.addView(q, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(36) })
-        }
-        box.addView(radek, odsazeni(top = 14))
-
-        val stred = svisle().apply {
-            gravity = Gravity.CENTER
-            addView(box, LinearLayout.LayoutParams(if (telefon) ViewGroup.LayoutParams.MATCH_PARENT else dp(1250), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(30) })
-            // nemizí samo – člověk potvrdí, že si to přečetl
-            addView(tlacitkoZelene(t("betaOk")) { if (obrazovka == "beta") pokracuj() }.also { okBtn = it },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(26) })
-        }
-        val koren = FrameLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
-            setPadding(dp(24), dp(24), dp(24), dp(24))
-            addView(stred, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            addView(betaZnacka(), FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
-        }
-        setContentView(koren)
-        okBtn?.requestFocus()
-    }
-
-    /** Tlačítko OK na uvítání (výběr ovladačem rovnou na něm). */
-    private var okBtn: View? = null
 
     // ------------------------------------------------------------------ výběr jazyka
 
@@ -285,8 +228,7 @@ class MainActivity : Activity() {
         sloupec.addView(mrizka)
         pokracovat = tlacitkoCervene("") {
             nast.jazyk = vybrany
-            // první spuštění: po výběru jazyka uvítání v tom jazyce
-            if (obrazovka == "jazyk" && maUkazatBetu()) ukazBetu() else ukazHlavni()
+            ukazHlavni()
         }
         sloupec.addView(pokracovat, LinearLayout.LayoutParams(if (telefon) ViewGroup.LayoutParams.MATCH_PARENT else dp(680), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(20) })
         obnov()

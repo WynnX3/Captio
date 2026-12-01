@@ -20,13 +20,13 @@ object Sklo {
         val dm = v.resources.displayMetrics
         val zaklad = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF020A2B.toInt(), 0xFF06226F.toInt(), 0xFF0E46C8.toInt())
+            intArrayOf(0xFF01030D.toInt(), 0xFF040C26.toInt(), 0xFF0A1B52.toInt())
         )
         val zare = GradientDrawable().apply {
             gradientType = GradientDrawable.RADIAL_GRADIENT
             setGradientCenter(0f, 1f)
             gradientRadius = maxOf(dm.widthPixels, dm.heightPixels) * 0.9f
-            colors = intArrayOf(0x778A5CFF, 0x008A5CFF)
+            colors = intArrayOf(0x334A2FA8, 0x004A2FA8)
         }
         return LayerDrawable(arrayOf<Drawable>(zaklad, zare))
     }
@@ -47,16 +47,16 @@ object Sklo {
         val horni: Int
         val dolni: Int
         if (neutralni) {
-            horni = 0x3AFFFFFF
-            dolni = 0x14FFFFFF
+            horni = 0x22FFFFFF
+            dolni = 0x0AFFFFFF
         } else {
-            horni = (barva and 0x00FFFFFF) or (0xB0 shl 24)
-            dolni = (barva and 0x00FFFFFF) or (0x66 shl 24)
+            horni = (barva and 0x00FFFFFF) or (0x8C shl 24)
+            dolni = (barva and 0x00FFFFFF) or (0x4D shl 24)
         }
         g.orientation = GradientDrawable.Orientation.TOP_BOTTOM
         g.colors = intArrayOf(horni, dolni)
         if (ramecek != null) g.setStroke((3 * hustota).toInt(), ramecek)
-        else g.setStroke(maxOf(1, (1.5f * hustota).toInt()), 0x66FFFFFF)
+        else g.setStroke(maxOf(1, (1.5f * hustota).toInt()), 0x44FFFFFF)
     }
 
     /** Oříznout obrázek na zaoblené rohy. */
