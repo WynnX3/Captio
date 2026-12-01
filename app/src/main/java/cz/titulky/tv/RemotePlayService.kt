@@ -1018,11 +1018,13 @@ class RemotePlayService : Service() {
                     return@prectiPosledniTitulek
                 }
                 // nic se nenašlo – zapsat, ať je v záznamu vidět, že se četlo (a jak světlá byla scéna)
-                posledniPrazdne = text.length < 4 && surovy.napoveda == null
-                if (text.length < 4 && surovy.napoveda == null)
+                // [Fuki34] krátká celá slova („Hey“, „But“, „No“) jsou titulek, ne prázdné čtení
+                val prazdny = text.length < 4 && !(text.length >= 2 && text.all { it.isLetter() } && Ctecka.anglickeSlovo(text))
+                posledniPrazdne = prazdny && surovy.napoveda == null
+                if (prazdny && surovy.napoveda == null)
                     zapis("  [nic nepřečteno: jas $jas, ${casCteni} ms" +
                         (if (nadNapovedou) ", nad nápovědou" else if (druhyPokus) ", 2. pokus" else "") + "]")
-                if (text.length < 4) {
+                if (prazdny) {
                     if (chcePribeh()) ui.post {
                         if (chcePribeh() && bezi && relace == relaceCteni.get() &&
                             oblast == (rucniOblast()?.joinToString(",") ?: "auto"))
