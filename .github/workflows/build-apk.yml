@@ -1,8 +1,9 @@
 # Ruční sestavení ladicí verze APK na GitHubu (Actions → Build PlayCaptionAI APK).
 # Hotový soubor je pak v dolní části běhu v sekci "Artifacts".
 name: Build PlayCaptionAI APK
-# V seznamu běhů se ukáže popis změny (u pushe text commitu, u ručního spuštění zadaný popis), ne jen název workflow.
-run-name: ${{ inputs.popis || github.event.head_commit.message || github.ref_name }}
+# V seznamu běhů se ukáže popis změny: u pushe GitHub sám dá první řádek commitu (proto tady prázdno),
+# u ručního spuštění zadaný popis, jinak název větve.
+run-name: ${{ github.event_name == 'workflow_dispatch' && (inputs.popis || format('Ruční sestavení – {0}', github.ref_name)) || '' }}
 on:
   workflow_dispatch:
     inputs:
