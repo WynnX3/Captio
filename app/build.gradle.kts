@@ -19,7 +19,10 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "cz.titulky.tv.fuki"
+        // Druhá, samostatná verze vedle hlavní: sestavení s -PidSuffix=.tablet -PappLabel="PlayCaptionAI Tablet"
+        // (má vlastní ID, nastavení i oprávnění, takže se instaluje vedle původní aplikace)
+        applicationId = "cz.titulky.tv.fuki" + ((project.findProperty("idSuffix") as String?) ?: "")
+        manifestPlaceholders["appLabel"] = (project.findProperty("appLabel") as String?) ?: "@string/app_name"
         minSdk = 26
         targetSdk = 34
         // [Fuki] versionCode = 100 + číslo verze Fuki (každá nová verze musí mít vyšší číslo kvůli aktualizacím)

@@ -25,8 +25,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: bash gradlew :app:assembleDebug --no-daemon
+      - name: Sestavit APK (větev tablet-ui má vlastní ID a název, takže jde nainstalovat vedle hlavní aplikace)
+        run: |
+          args=()
+          if [ "${{ github.ref_name }}" = "tablet-ui" ]; then
+            args+=(-PidSuffix=.tablet "-PappLabel=PlayCaptionAI Tablet")
+          fi
+          bash gradlew :app:assembleDebug --no-daemon "${args[@]}"
       - uses: actions/upload-artifact@v4
         with:
-          name: PlayCaptionAI-debug-apk
+          name: ${{ github.ref_name == 'tablet-ui' && 'PlayCaptionAI-Tablet-debug-apk' || 'PlayCaptionAI-debug-apk' }}
           path: app/build/outputs/apk/debug/*.apk

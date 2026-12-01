@@ -24,12 +24,12 @@
         android:icon="@drawable/gamelingo_ikona"
         android:roundIcon="@drawable/gamelingo_ikona"
         android:banner="@drawable/gamelingo_banner"
-        android:label="@string/app_name"
+        android:label="${appLabel}"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
 
         <activity
             android:name=".MainActivity"
-            android:label="@string/app_name"
+            android:label="${appLabel}"
             android:icon="@drawable/gamelingo_ikona"
             android:launchMode="singleTop"
             android:exported="true">
