@@ -246,8 +246,8 @@ class TelefonActivity : Activity() {
         if (!::tvTlacitko.isInitialized) return
         // přepínač "Titulky: 📺 Televize | 📱 Telefon" – zeleně to, kde se titulky právě ukazují
         val naTv = Propojeni.Vysilac.cilIp != null
-        segTv.background = zaobleni(Color.parseColor(if (naTv) "#14A23C" else "#00000000"))
-        segTel.background = zaobleni(Color.parseColor(if (!naTv) "#14A23C" else "#00000000"))
+        segTv.background = zaobleni(Sklo.pb(if (naTv) "#14A23C" else "#00000000"))
+        segTel.background = zaobleni(Sklo.pb(if (!naTv) "#14A23C" else "#00000000"))
         segTv.alpha = if (naTv) 1f else 0.6f
         segTel.alpha = if (!naTv) 1f else 0.6f
     }
@@ -350,7 +350,7 @@ class TelefonActivity : Activity() {
         nactiRozvrh()
         // záložky: začátek každé skupiny ovládacích prvků (index mezi potomky panelu)
         val hranice = mutableListOf<Pair<String, Int>>()
-        val zelena = Color.parseColor("#3CFF6E")
+        val zelena = Sklo.pb("#3CFF6E")
         val obal = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(6), dp(20), dp(10))
@@ -360,7 +360,7 @@ class TelefonActivity : Activity() {
             text = "⚙ " + t("tvNastaveni") + " · " + Propojeni.Vysilac.cilJmeno
             textSize = 16f
             setTextColor(Color.WHITE)
-            background = zaobleni(Color.parseColor("#333338"))
+            background = zaobleni(Sklo.pb("#333338"))
             setPadding(dp(12), dp(10), dp(12), dp(10))
             setOnClickListener { spravaTelevize() }
         })
@@ -370,14 +370,14 @@ class TelefonActivity : Activity() {
         obal.addView(TextView(this).apply {
             text = t("tvUpravit")
             textSize = 14f
-            setTextColor(Color.parseColor("#AAAAAA"))
+            setTextColor(Sklo.pb("#AAAAAA"))
             setPadding(0, 0, 0, dp(6))
         })
         val obrazovka = FrameLayout(this).apply {
             background = GradientDrawable().apply {
-                setColor(Color.parseColor("#1A1C26"))
+                setColor(Sklo.pb("#1A1C26"))
                 cornerRadius = 10 * resources.displayMetrics.density
-                setStroke(dp(2), Color.parseColor("#555A78"))
+                setStroke(dp(2), Sklo.pb("#555A78"))
             }
         }
         val box = TextView(this).apply {
@@ -525,7 +525,7 @@ class TelefonActivity : Activity() {
         fun sedaNapoveda(text: String) = obal.addView(TextView(this).apply {
             this.text = text
             textSize = 13f
-            setTextColor(Color.parseColor("#AAAAAA"))
+            setTextColor(Sklo.pb("#AAAAAA"))
             setPadding(dp(4), dp(6), 0, 0)
         })
 
@@ -558,7 +558,7 @@ class TelefonActivity : Activity() {
         obal.addView(TextView(this).apply {
             text = t("tvVychozi")
             textSize = 13f
-            setTextColor(Color.parseColor("#888888"))
+            setTextColor(Sklo.pb("#888888"))
             setPadding(0, dp(8), 0, 0)
             setOnClickListener {
                 rozvrh = floatArrayOf(0.5f, 0.93f, 0.62f, 1f)
@@ -659,7 +659,7 @@ class TelefonActivity : Activity() {
         if (Volby.zapnuto) {
             val radekRezim = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
-                background = GradientDrawable().apply { cornerRadius = 999f; setColor(Color.parseColor("#333338")) }
+                background = GradientDrawable().apply { cornerRadius = 999f; setColor(Sklo.pb("#333338")) }
                 setPadding(dp(2), dp(2), dp(2), dp(2))
             }
             // [Fuki] 0 = volby, 1 = text, 2 = menu
@@ -699,7 +699,7 @@ class TelefonActivity : Activity() {
                 setTextColor(if (Volby.ukazatNaTv) Color.BLACK else Color.WHITE)
                 background = GradientDrawable().apply {
                     cornerRadius = 999f
-                    if (Volby.ukazatNaTv) setColor(Volby.ZLUTA) else { setColor(Color.TRANSPARENT); setStroke(dp(1), Color.parseColor("#888888")) }
+                    if (Volby.ukazatNaTv) setColor(Volby.ZLUTA) else { setColor(Color.TRANSPARENT); setStroke(dp(1), Sklo.pb("#888888")) }
                 }
                 setPadding(dp(14), dp(8), dp(14), dp(8))
                 setOnClickListener {
@@ -737,7 +737,7 @@ class TelefonActivity : Activity() {
             textSize = 15f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
-            val barva = Color.parseColor("#7FD3FF")
+            val barva = Sklo.pb("#7FD3FF")
             setTextColor(if (zap) Color.BLACK else barva)
             background = GradientDrawable().apply {
                 cornerRadius = 999f
@@ -754,7 +754,7 @@ class TelefonActivity : Activity() {
             textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(Color.WHITE)
-            background = GradientDrawable().apply { cornerRadius = 999f; setColor(Color.TRANSPARENT); setStroke(dp(1), Color.parseColor("#888888")) }
+            background = GradientDrawable().apply { cornerRadius = 999f; setColor(Color.TRANSPARENT); setStroke(dp(1), Sklo.pb("#888888")) }
             setPadding(dp(14), dp(8), dp(14), dp(8))
             setOnClickListener { vyberTabulku() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
@@ -773,7 +773,7 @@ class TelefonActivity : Activity() {
                 }
                 stitky.forEachIndexed { idx, v ->
                     v.setTextColor(if (idx == k) Color.BLACK else Color.WHITE)
-                    v.background = zaobleni(if (idx == k) Color.parseColor("#FFD400") else Color.parseColor("#333338"))
+                    v.background = zaobleni(if (idx == k) Sklo.pb("#FFD400") else Sklo.pb("#333338"))
                 }
             }
             skupiny.forEachIndexed { idx, (nazev, _, _) ->
@@ -905,14 +905,14 @@ class TelefonActivity : Activity() {
         tecka = View(this).apply { background = zaobleni(Color.GRAY) }
         stav = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#BBBBBB"))
+            setTextColor(Sklo.pb("#BBBBBB"))
         }
         val zastavit = TextView(this).apply {
             text = t("zastavit")
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Color.WHITE)
-            background = zaobleni(Color.parseColor("#E5091A"))
+            background = zaobleni(Sklo.pb("#E5091A"))
             setPadding(dp(14), dp(7), dp(14), dp(7))
             setOnClickListener { finish() }
         }
@@ -929,7 +929,7 @@ class TelefonActivity : Activity() {
         segTel = segment(t("segTel")) { prepniNaTelefon() }
         tvTlacitko = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            background = zaobleni(Color.parseColor("#333338"))
+            background = zaobleni(Sklo.pb("#333338"))
             setPadding(dp(2), dp(2), dp(2), dp(2))
             addView(segTv)
             addView(segTel)
@@ -957,7 +957,7 @@ class TelefonActivity : Activity() {
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                background = zaobleni(Color.parseColor("#333338"))
+                background = zaobleni(Sklo.pb("#333338"))
                 setPadding(dp(14), dp(7), dp(14), dp(7))
                 setOnClickListener { Zaznam.ukaz(this@TelefonActivity) }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(10) })
@@ -983,8 +983,8 @@ class TelefonActivity : Activity() {
         napoveda = TextView(this).apply {
             gravity = Gravity.CENTER
             textSize = 18f
-            setTextColor(Color.parseColor("#FFD54A"))
-            setBackgroundColor(Color.parseColor("#1E1A0C"))
+            setTextColor(Sklo.pb("#FFD54A"))
+            setBackgroundColor(Sklo.pb("#1E1A0C"))
             setPadding(dp(16), dp(10), dp(16), dp(10))
             visibility = View.GONE
         }
@@ -1000,7 +1000,7 @@ class TelefonActivity : Activity() {
                 textSize = 14f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                background = zaobleni(Color.parseColor("#E5091A"))
+                background = zaobleni(Sklo.pb("#E5091A"))
                 setPadding(dp(14), dp(6), dp(14), dp(6))
                 visibility = View.GONE
                 setOnClickListener { RemotePlayService.prepni(this@TelefonActivity, naXbox = !RemotePlayService.naXboxu) }
@@ -1010,7 +1010,7 @@ class TelefonActivity : Activity() {
         val horni = LinearLayout(this).apply {
             horniPanel = this
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#111114"))
+            setBackgroundColor(Sklo.pb("#111114"))
             addView(lista, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             val rezimy = LinearLayout(this@TelefonActivity).apply {
                 orientation = LinearLayout.VERTICAL
@@ -1028,8 +1028,8 @@ class TelefonActivity : Activity() {
                     button.typeface = Typeface.DEFAULT_BOLD
                     button.minHeight = dp(48)
                     button.setTextColor(if (vybrano) Color.BLACK else Color.WHITE)
-                    button.background = zaobleni(Color.parseColor(if (vybrano) "#3CFF6E" else "#303038")).apply {
-                        setStroke(dp(2), Color.parseColor(if (vybrano) "#3CFF6E" else "#737380"))
+                    button.background = zaobleni(Sklo.pb(if (vybrano) "#3CFF6E" else "#303038")).apply {
+                        setStroke(dp(2), Sklo.pb(if (vybrano) "#3CFF6E" else "#737380"))
                     }
                     button.elevation = dp(2).toFloat()
                 }
@@ -1056,7 +1056,7 @@ class TelefonActivity : Activity() {
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
             casObal.addView(TextView(this@TelefonActivity).apply {
                 text = "100 % = výchozí čas · méně % = kratší zobrazení. Platí od další stránky."
-                textSize = 12f; setTextColor(Color.parseColor("#B6B6C2"))
+                textSize = 12f; setTextColor(Sklo.pb("#B6B6C2"))
             })
             rezimy.addView(tlacitka)
             rezimy.addView(casObal)
@@ -1068,7 +1068,7 @@ class TelefonActivity : Activity() {
             text = t("telefonTip")
             gravity = Gravity.CENTER
             textSize = 13f
-            setTextColor(Color.parseColor("#555555"))
+            setTextColor(Sklo.pb("#555555"))
             setPadding(0, dp(6), 0, dp(10))
         }
 
@@ -1079,7 +1079,7 @@ class TelefonActivity : Activity() {
             obalTitulku = FrameLayout(this@TelefonActivity).apply {
                 addView(titulek, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
                 // na šířku: malá zelená tečka v rohu, ať to neruší
-                sirkaTecka = View(this@TelefonActivity).apply { background = zaobleni(Color.parseColor("#3CFF6E")) }
+                sirkaTecka = View(this@TelefonActivity).apply { background = zaobleni(Sklo.pb("#3CFF6E")) }
                 sirkaZnacka = LinearLayout(this@TelefonActivity).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
@@ -1089,7 +1089,7 @@ class TelefonActivity : Activity() {
                     addView(TextView(this@TelefonActivity).apply {
                         text = t("titulkyAktivni")
                         textSize = 11f
-                        setTextColor(Color.parseColor("#3CFF6E"))
+                        setTextColor(Sklo.pb("#3CFF6E"))
                     })
                 }
                 addView(sirkaZnacka, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -1238,9 +1238,9 @@ class TelefonActivity : Activity() {
             // stav spojení
             val spojeni = RemotePlayService.prehledSpojeni()
             val barva = when (spojeni.uroven) {
-                UrovenSpojeni.OK -> Color.parseColor("#14A23C")
-                UrovenSpojeni.CHYBA -> Color.parseColor("#D32F2F")
-                UrovenSpojeni.CEKANI -> Color.parseColor("#E08A00")
+                UrovenSpojeni.OK -> Sklo.pb("#14A23C")
+                UrovenSpojeni.CHYBA -> Sklo.pb("#D32F2F")
+                UrovenSpojeni.CEKANI -> Sklo.pb("#E08A00")
                 UrovenSpojeni.VYPNUTO -> Color.GRAY
             }
             stav.text = Texty.spojeni(nast.jazykNeboCs, spojeni)
@@ -1288,7 +1288,7 @@ class TelefonActivity : Activity() {
                 val s = Propojeni.Vysilac.cilJmeno + "\n" + Texty.prenos(nast.jazykNeboCs, prenos)
                 if (titulek.text.toString() != s) {
                     titulek.text = s
-                    titulek.setTextColor(Color.parseColor(if (prenos.chyba != null) "#FF7272" else "#FFC24B"))
+                    titulek.setTextColor(Sklo.pb(if (prenos.chyba != null) "#FF7272" else "#FFC24B"))
                 }
                 napoveda.visibility = View.GONE
                 ui.postDelayed(this, 300)
@@ -1301,7 +1301,7 @@ class TelefonActivity : Activity() {
                 posledni = text
                 if (text.isEmpty()) {
                     titulek.text = t("telefonCekam")
-                    titulek.setTextColor(Color.parseColor("#555555"))
+                    titulek.setTextColor(Sklo.pb("#555555"))
                 } else {
                     titulek.text = obarviJmena(text, TelefonTitulky.barvy)
                     titulek.setTextColor(Color.WHITE)

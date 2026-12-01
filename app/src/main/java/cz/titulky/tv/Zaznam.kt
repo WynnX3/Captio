@@ -85,11 +85,12 @@ object Zaznam {
         val nastaveni = a.getSharedPreferences("gamelingo", Context.MODE_PRIVATE)
         var pismo = nastaveni.getFloat("zaznamPismo", if (telefon) 11f else if (tablet) 16f else 13f).coerceIn(9f, 30f)
         val dlg = Dialog(a, android.R.style.Theme_Black_NoTitleBar_Fullscreen)
-        val zluta = Color.parseColor("#FFC24B")
-        val seda = Color.parseColor("#A8A8B3")
+        val zluta = Sklo.pb("#FFC24B")
+        val seda = Sklo.pb("#A8A8B3")
         fun kulate(barva: Int, ramecek: Int? = null) = GradientDrawable().apply {
             setColor(barva); cornerRadius = 16f * d
-            if (ramecek != null) setStroke(px(3), ramecek)
+            if (Sklo.zapnuto) Sklo.naSklo(this, barva, d, ramecek)
+            else if (ramecek != null) setStroke(px(3), ramecek)
         }
         fun vyber(barva: Int) = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), kulate(barva, Color.WHITE))
@@ -103,7 +104,7 @@ object Zaznam {
             textSize = pismo
             setTextIsSelectable(true)
             typeface = Typeface.MONOSPACE
-            setTextColor(Color.parseColor("#D8D8E0"))
+            setTextColor(Sklo.pb("#D8D8E0"))
             setLineSpacing(0f, 1.2f)
             setPadding(px(16), px(12), px(16), px(12))
         }
@@ -112,7 +113,7 @@ object Zaznam {
             isFocusableInTouchMode = false
             isVerticalScrollBarEnabled = true
             isScrollbarFadingEnabled = false
-            background = vyber(Color.parseColor("#111117"))
+            background = vyber(Sklo.pb("#111117"))
             addView(zaznamText)
         }
         fun obnovPozici() {
@@ -151,14 +152,14 @@ object Zaznam {
             gravity = Gravity.CENTER
             isFocusable = true
             isClickable = true
-            background = vyber(Color.parseColor("#2A2B36"))
+            background = vyber(Sklo.pb("#2A2B36"))
             setPadding(px(20), px(10), px(20), px(10))
             setOnClickListener { akce() }
         }
 
         val koren = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
+            if (Sklo.zapnuto) background = Sklo.pozadi(this) else setBackgroundColor(Color.BLACK)
             setPadding(px(if (telefon) 16 else 40), px(if (telefon) 24 else 28), px(if (telefon) 16 else 40), px(if (telefon) 16 else 24))
         }
         val hlava = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }

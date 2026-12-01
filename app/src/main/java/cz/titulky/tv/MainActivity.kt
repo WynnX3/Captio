@@ -48,12 +48,12 @@ class MainActivity : Activity() {
     private fun t(klic: String) = Texty.t(jazyk, klic)
 
     // barvy
-    private val CERNA = Color.parseColor("#0B0B0E")
-    private val KARTA = Color.parseColor("#1A1A21")
-    private val CERVENA = Color.parseColor("#E5091A")
-    private val ZELENA = Color.parseColor("#14A23C")
-    private val SEDA = Color.parseColor("#3A3A44")
-    private val TEXT2 = Color.parseColor("#A8A8B3")
+    private val CERNA = Sklo.pb("#0B0B0E")
+    private val KARTA = Sklo.pb("#1A1A21")
+    private val CERVENA = if (Sklo.zapnuto) Sklo.AKCENT else Sklo.pb("#E5091A")
+    private val ZELENA = Sklo.pb("#14A23C")
+    private val SEDA = Sklo.pb("#3A3A44")
+    private val TEXT2 = Sklo.pb("#A8A8B3")
 
     companion object {
         /** QR Platba na příspěvky (bez částky – každý si zvolí sám). Prázdné = karta se neukáže. */
@@ -126,7 +126,7 @@ class MainActivity : Activity() {
         obrazovka = "uvod"
         val bar = View(this).apply { setBackgroundColor(CERVENA) }
         val drazka = FrameLayout(this).apply {
-            background = zaobleni(Color.parseColor("#26262E"), 999f)
+            background = zaobleni(Sklo.pb("#26262E"), 999f)
             addView(bar, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT))
         }
         val koren = LinearLayout(this).apply {
@@ -260,11 +260,11 @@ class MainActivity : Activity() {
     private var xboxRadekBox: LinearLayout? = null
     private var xboxStav: TextView? = null
 
-    private val ZELENA_SVETLA = Color.parseColor("#3CFF6E")
-    private val ZELENA_TMAVA = Color.parseColor("#0F3D1E")
-    private val ZELENA_RAMECEK = Color.parseColor("#22C55E")
-    private val ZLUTA = Color.parseColor("#FFC24B")
-    private val CERVENA_SVETLA = Color.parseColor("#FF6B70")
+    private val ZELENA_SVETLA = Sklo.pb("#3CFF6E")
+    private val ZELENA_TMAVA = Sklo.pb("#0F3D1E")
+    private val ZELENA_RAMECEK = Sklo.pb("#22C55E")
+    private val ZLUTA = Sklo.pb("#FFC24B")
+    private val CERVENA_SVETLA = if (Sklo.zapnuto) Sklo.AKCENT_SVETLA else Sklo.pb("#FF6B70")
 
     /** Velikost písma: televize podle návrhu 0.22, telefon jako dřív. */
     private fun pismo(tv: Float, tel: Float) = if (telefon) tel else tv
@@ -316,14 +316,14 @@ class MainActivity : Activity() {
         val povoleni: View? = if (telefon) null else if (!Settings.canDrawOverlays(this)) {
             vodorovne().apply {
                 gravity = Gravity.CENTER_VERTICAL
-                background = zaobleni(Color.parseColor("#2A0A0D"), 18f, Color.parseColor("#9A1A22"))
+                background = zaobleni(Sklo.pb("#2A0A0D"), 18f, Sklo.pb("#9A1A22"))
                 setPadding(dp(14), dp(12), dp(18), dp(12))
                 val btn = tlacitko(t("povolitBtn"), 19f) { pozadejOPovoleni() }.apply {
                     typeface = Typeface.DEFAULT_BOLD
                     gravity = Gravity.CENTER
                     background = StateListDrawable().apply {
                         addState(intArrayOf(android.R.attr.state_focused), zaobleni(CERVENA, 16f, Color.WHITE))
-                        addState(intArrayOf(), zaobleni(CERVENA, 16f, Color.parseColor("#FF9AA0")))
+                        addState(intArrayOf(), zaobleni(CERVENA, 16f, Sklo.pb("#FF9AA0")))
                     }
                     setPadding(dp(24), dp(14), dp(24), dp(14))
                 }
@@ -346,8 +346,8 @@ class MainActivity : Activity() {
                     })
                 }
                 val txt = svisle()
-                txt.addView(text(t("povolitChybi"), 16.5f, Color.parseColor("#FF8A8E"), tucne = true))
-                txt.addView(text(t("povolitJak"), 12.5f, Color.parseColor("#D8D8E0")), odsazeni(top = 3))
+                txt.addView(text(t("povolitChybi"), 16.5f, Sklo.pb("#FF8A8E"), tucne = true))
+                txt.addView(text(t("povolitJak"), 12.5f, Sklo.pb("#D8D8E0")), odsazeni(top = 3))
                 addView(txt, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(20) })
             }
         } else {
@@ -359,7 +359,7 @@ class MainActivity : Activity() {
                 addView(kolecko("✓", ZELENA_SVETLA, ZELENA_TMAVA))
                 addView(text(t("povolenoNadpis"), 14f, ZELENA_SVETLA, tucne = true),
                     LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(10) })
-                addView(text("  ·  " + t("povolenoText"), 12.5f, Color.parseColor("#D8D8E0")))
+                addView(text("  ·  " + t("povolenoText"), 12.5f, Sklo.pb("#D8D8E0")))
             }
             logoRadek.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
             // dole v řádku loga – nahoře vpravo je značka BETA
@@ -393,7 +393,7 @@ class MainActivity : Activity() {
                 setOnClickListener { prepniPreklad() }
             }
         }
-        stavVypln = View(this).apply { setBackgroundColor(Color.parseColor("#4D22C55E")) }
+        stavVypln = View(this).apply { setBackgroundColor(Sklo.pb("#4D22C55E")) }
         stavKarta.addView(stavVypln, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT))
         val stavObsah = vodorovne().apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -409,7 +409,7 @@ class MainActivity : Activity() {
         stavObsah.addView(ikony, LinearLayout.LayoutParams(dp(28), dp(28)))
         val stavTexty = svisle()
         stavText = text("", pismo(19f, 20f), Color.WHITE, tucne = true)
-        stavPodtext = text("", pismo(12.5f, 15f), Color.parseColor("#D8D8E0")).apply {
+        stavPodtext = text("", pismo(12.5f, 15f), Sklo.pb("#D8D8E0")).apply {
             maxLines = 3
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
@@ -545,14 +545,14 @@ class MainActivity : Activity() {
             val podpora: View = if (PODPORA_QR.isNotEmpty()) {
                 val k = vodorovne().apply {
                     gravity = Gravity.CENTER_VERTICAL
-                    background = zaobleni(KARTA, 18f, Color.parseColor("#5A4F22"))
+                    background = zaobleni(KARTA, 18f, Sklo.pb("#5A4F22"))
                     setPadding(dp(16), dp(12), dp(12), dp(12))
                 }
                 val txt = svisle()
-                txt.addView(text(t("podporaNadpis"), 17f, Color.parseColor("#FFD54A"), tucne = true))
-                txt.addView(text(t("podporaText"), 12f, Color.parseColor("#D8D8E0")).apply { setLineSpacing(0f, 1.2f) }, odsazeni(top = 4))
+                txt.addView(text(t("podporaNadpis"), 17f, Sklo.pb("#FFD54A"), tucne = true))
+                txt.addView(text(t("podporaText"), 12f, Sklo.pb("#D8D8E0")).apply { setLineSpacing(0f, 1.2f) }, odsazeni(top = 4))
                 // QR je česká QR Platba – slovenské banky ji nenačtou → IBAN k ručnímu zadání
-                txt.addView(text(t("podporaIban"), 11f, Color.parseColor("#FFD54A")), odsazeni(top = 4))
+                txt.addView(text(t("podporaIban"), 11f, Sklo.pb("#FFD54A")), odsazeni(top = 4))
                 k.addView(txt, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 k.addView(ImageView(this).apply {
                     setImageBitmap(PrihlaseniTelefonem.qr(PODPORA_QR, 400))
@@ -564,7 +564,7 @@ class MainActivity : Activity() {
 
             // "Jak chceš hrát?" – dvě velké volby; doporučená (S telefonem) první
             val slaba = jeSlabaTv()
-            dlazdiceTel = dlazdice("📱➜📺", t("hratTel"), if (slaba) t("hratTelDoporuceno") else t("hratTelPopis"), Color.parseColor("#2A2C3E")) { hratSTelefonem() }
+            dlazdiceTel = dlazdice("📱➜📺", t("hratTel"), if (slaba) t("hratTelDoporuceno") else t("hratTelPopis"), Sklo.pb("#2A2C3E")) { hratSTelefonem() }
             dlazdiceTv = dlazdice("📺", t("hratTv"), if (slaba) t("hratTvSlaba") else t("hratTvPopis"), CERVENA) {
                 if (slaba) varovaniSlabaTv() else hratTelevizi()
             }
@@ -661,10 +661,10 @@ class MainActivity : Activity() {
         stav.text = if (telefon) popis.replaceFirstChar { it.uppercase() } else "· $popis"
         when (druh) {
             "ready" -> { radek.background = zaobleni(ZELENA_TMAVA, 14f, ZELENA_RAMECEK); stav.setTextColor(ZELENA_SVETLA); jmeno?.setTextColor(Color.WHITE) }
-            "wait" -> { radek.background = zaobleni(Color.parseColor("#22232C"), 14f, Color.parseColor("#7322C55E")); stav.setTextColor(Color.parseColor("#9FE8B4")); jmeno?.setTextColor(Color.WHITE) }
-            "chyba" -> { radek.background = zaobleni(Color.parseColor("#2A1214"), 14f, Color.parseColor("#FF4A50")); stav.setTextColor(CERVENA_SVETLA); jmeno?.setTextColor(Color.WHITE) }
-            "neutral" -> { radek.background = zaobleni(Color.parseColor("#22232C"), 14f); stav.setTextColor(TEXT2); jmeno?.setTextColor(Color.WHITE) }
-            else -> { radek.background = zaobleni(Color.parseColor("#22232C"), 14f); stav.setTextColor(Color.parseColor("#8A8A96")); jmeno?.setTextColor(Color.parseColor("#8A8A96")) }
+            "wait" -> { radek.background = zaobleni(Sklo.pb("#22232C"), 14f, Sklo.pb("#7322C55E")); stav.setTextColor(Sklo.pb("#9FE8B4")); jmeno?.setTextColor(Color.WHITE) }
+            "chyba" -> { radek.background = zaobleni(Sklo.pb("#2A1214"), 14f, Sklo.pb("#FF4A50")); stav.setTextColor(CERVENA_SVETLA); jmeno?.setTextColor(Color.WHITE) }
+            "neutral" -> { radek.background = zaobleni(Sklo.pb("#22232C"), 14f); stav.setTextColor(TEXT2); jmeno?.setTextColor(Color.WHITE) }
+            else -> { radek.background = zaobleni(Sklo.pb("#22232C"), 14f); stav.setTextColor(Sklo.pb("#8A8A96")); jmeno?.setTextColor(Sklo.pb("#8A8A96")) }
         }
         stav.typeface = if (druh == "off" || druh == "neutral") Typeface.DEFAULT else Typeface.DEFAULT_BOLD
     }
@@ -776,7 +776,7 @@ class MainActivity : Activity() {
         }.start()
     }
 
-    private fun cara() = View(this).apply { setBackgroundColor(Color.parseColor("#33334A")) }.also {
+    private fun cara() = View(this).apply { setBackgroundColor(Sklo.pb("#33334A")) }.also {
         it.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { setMargins(0, dp(9), 0, dp(9)) }
     }
 
@@ -807,7 +807,7 @@ class MainActivity : Activity() {
     private fun tlacitkoSede(s: String, akce: () -> Unit) = tlacitko(s, pismo(14f, 18f), akce).apply {
         maxLines = 1
         gravity = Gravity.CENTER
-        background = vyber(Color.parseColor("#2A2B36"), radius = 999f)
+        background = vyber(Sklo.pb("#2A2B36"), radius = 999f)
         setPadding(dp(18), dp(9), dp(18), dp(9))
     }
 
@@ -862,9 +862,9 @@ class MainActivity : Activity() {
 
         val (pozadi, ramecek, barvaNadpisu) = when (uroven) {
             UrovenSpojeni.OK -> Triple(ZELENA_TMAVA, ZELENA_RAMECEK, ZELENA_SVETLA)
-            UrovenSpojeni.CEKANI -> Triple(Color.parseColor("#14171A"), Color.parseColor("#8022C55E"), Color.WHITE)
-            UrovenSpojeni.CHYBA -> Triple(Color.parseColor("#3A1012"), Color.parseColor("#FF4A50"), CERVENA_SVETLA)
-            else -> Triple(KARTA, Color.parseColor("#3A3A44"), Color.WHITE)
+            UrovenSpojeni.CEKANI -> Triple(Sklo.pb("#14171A"), Sklo.pb("#8022C55E"), Color.WHITE)
+            UrovenSpojeni.CHYBA -> Triple(Sklo.pb("#3A1012"), Sklo.pb("#FF4A50"), CERVENA_SVETLA)
+            else -> Triple(KARTA, Sklo.pb("#3A3A44"), Color.WHITE)
         }
         fun nastavBarvy(p: Int, r: Int, n: Int) {
             stavText.setTextColor(n)
@@ -904,8 +904,8 @@ class MainActivity : Activity() {
         stavIkona?.apply {
             when (uroven) {
                 UrovenSpojeni.OK -> { text = "✓"; background = zaobleni(ZELENA_SVETLA, 999f); setTextColor(ZELENA_TMAVA) }
-                UrovenSpojeni.CHYBA -> { text = "!"; background = zaobleni(Color.parseColor("#FF4A50"), 999f); setTextColor(Color.parseColor("#3A1012")) }
-                else -> { text = ""; background = zaobleni(Color.parseColor("#6A6A76"), 999f) }
+                UrovenSpojeni.CHYBA -> { text = "!"; background = zaobleni(Sklo.pb("#FF4A50"), 999f); setTextColor(Sklo.pb("#3A1012")) }
+                else -> { text = ""; background = zaobleni(Sklo.pb("#6A6A76"), 999f) }
             }
         }
         // výplň: při připojování se pomalu plní průhledně zeleně, po připojení se doplní a pruh zezelená
@@ -985,7 +985,7 @@ class MainActivity : Activity() {
         // obě volby stejně tmavé; ta, na které je ovladač, se rozsvítí (červeně + bílý rámeček) a trochu zvětší
         background = StateListDrawable().apply {
             addState(intArrayOf(android.R.attr.state_focused), zaobleni(CERVENA, 26f, Color.WHITE))
-            addState(intArrayOf(), zaobleni(Color.parseColor("#2A2C3E"), 26f, Color.parseColor("#3A3D55")))
+            addState(intArrayOf(), zaobleni(Sklo.pb("#2A2C3E"), 26f, Sklo.pb("#3A3D55")))
         }
         setPadding(dp(24), dp(20), dp(24), dp(20))
         isFocusable = true
@@ -999,7 +999,7 @@ class MainActivity : Activity() {
         gravity = Gravity.CENTER_VERTICAL
         addView(text(ikona, 29f, Color.WHITE))
         addView(text(nadpis, 20f, Color.WHITE, tucne = true), odsazeni(top = 4))
-        addView(text(popis, 12.5f, Color.parseColor("#DDDDDD")).apply { setLineSpacing(0f, 1.25f) }, odsazeni(top = 4))
+        addView(text(popis, 12.5f, Sklo.pb("#DDDDDD")).apply { setLineSpacing(0f, 1.25f) }, odsazeni(top = 4))
     }
 
     /**
@@ -1022,7 +1022,7 @@ class MainActivity : Activity() {
 
     /** Tenký žlutočerný šikmý proužek (výstražná páska). */
     private fun vystraznyPruh(): View = object : View(this) {
-        private val zluta = android.graphics.Paint().apply { color = Color.parseColor("#FFC800") }
+        private val zluta = android.graphics.Paint().apply { color = Sklo.pb("#FFC800") }
         private val cerna = android.graphics.Paint().apply { color = Color.BLACK; isAntiAlias = true }
         private val cesta = android.graphics.Path()
         override fun onDraw(c: android.graphics.Canvas) {
@@ -1044,7 +1044,7 @@ class MainActivity : Activity() {
             // žlutočerný výstražný proužek (jako páska na stavbě) nad textem a pod ním
             val obsah = svisle().apply { setPadding(dp(24), dp(20), dp(24), dp(4)) }
             obsah.addView(vystraznyPruh(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(10)))
-            obsah.addView(text(nadpis, 24f, Color.parseColor("#FFC800"), tucne = true), odsazeni(top = 16))
+            obsah.addView(text(nadpis, 24f, Sklo.pb("#FFC800"), tucne = true), odsazeni(top = 16))
             obsah.addView(text(zprava, 19f, Color.WHITE), odsazeni(top = 10, bottom = 16))
             obsah.addView(vystraznyPruh(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(10)))
             android.app.AlertDialog.Builder(this)
@@ -1094,13 +1094,13 @@ class MainActivity : Activity() {
         // tři kroky s obrázky
         val kroky = vodorovne().apply { gravity = Gravity.CENTER_VERTICAL }
         listOf("📱" to "ngKrok1", "🔗" to "ngKrok2", "🎮" to "ngKrok3").forEachIndexed { i, (ikona, klic) ->
-            if (i > 0) kroky.addView(text("➜", 40f, Color.parseColor("#555555")), LinearLayout.LayoutParams(
+            if (i > 0) kroky.addView(text("➜", 40f, Sklo.pb("#555555")), LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(18), 0, dp(18), 0) })
             val k = svisle().apply {
                 gravity = Gravity.CENTER_HORIZONTAL
-                background = zaobleni(Color.parseColor("#1C1D28"), 26f).apply {
+                background = zaobleni(Sklo.pb("#1C1D28"), 26f).apply {
                     // krok 2 (spárování) je jen poprvé → žlutý rámeček, ať je vidět, že se týká rámečku pod ním
-                    if (i == 1) setStroke(dp(2), Color.parseColor("#FFC24B"))
+                    if (i == 1) setStroke(dp(2), Sklo.pb("#FFC24B"))
                 }
                 setPadding(dp(26), dp(18), dp(26), dp(18))
             }
@@ -1114,10 +1114,10 @@ class MainActivity : Activity() {
 
         // jak spárovat telefon – obě cesty (přihlášená televize / přihlášení v telefonu)
         val par = svisle().apply {
-            background = zaobleni(Color.parseColor("#161722"), 22f)
+            background = zaobleni(Sklo.pb("#161722"), 22f)
             setPadding(dp(24), dp(14), dp(24), dp(14))
         }
-        par.addView(text(t("ngParNadpis"), 18f, Color.parseColor("#FFC24B"), tucne = true))
+        par.addView(text(t("ngParNadpis"), 18f, Sklo.pb("#FFC24B"), tucne = true))
         par.addView(text(t("ngPar1"), 17f, Color.WHITE), odsazeni(top = 4))
         par.addView(text(t("ngPar2"), 17f, Color.WHITE), odsazeni(top = 4))
         sloupec.addView(par, odsazeni(top = 16))
@@ -1132,7 +1132,7 @@ class MainActivity : Activity() {
 
         val zpet = tlacitko(t("prijemZpetKratce"), 20f) { zpetNaVyber() }.apply {
             gravity = Gravity.CENTER
-            background = vyber(Color.parseColor("#3A3C50"), radius = 999f)
+            background = vyber(Sklo.pb("#3A3C50"), radius = 999f)
             setPadding(dp(34), dp(14), dp(34), dp(14))
         }
         sloupec.addView(zpet, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
@@ -1151,8 +1151,8 @@ class MainActivity : Activity() {
                 stav.text = Texty.spojeni(nast.jazykNeboCs, prijem)
                 stav.background = zaobleni(when (prijem.uroven) {
                     UrovenSpojeni.OK -> ZELENA
-                    UrovenSpojeni.CHYBA -> Color.parseColor("#B71C1C")
-                    else -> Color.parseColor("#B07A10")
+                    UrovenSpojeni.CHYBA -> Sklo.pb("#B71C1C")
+                    else -> Sklo.pb("#B07A10")
                 }, 999f)
                 // telefon se právě připojil → sama přepnout na hru
                 if (prijem.uroven == UrovenSpojeni.OK && !bylPripojen) moveTaskToBack(true)
@@ -1199,7 +1199,7 @@ class MainActivity : Activity() {
             else -> t("tvVyberVystup")
         }
         tvStav?.setTextColor(if (!posila) TEXT2 else if (Propojeni.Vysilac.stavPrenosu.chyba != null)
-            Color.parseColor("#FF7272") else Color.parseColor("#FFC24B"))
+            Sklo.pb("#FF7272") else Sklo.pb("#FFC24B"))
     }
 
     private var prepnoutBtn: TextView? = null
@@ -1308,7 +1308,7 @@ class MainActivity : Activity() {
         kroky.addView(text(t("pridatKrok3"), 18f, Color.WHITE), odsazeni(top = 10))
         radek.addView(kroky, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         obsah.addView(radek)
-        val kodText = text("", 52f, Color.parseColor("#3CFF6E"), tucne = true).apply { gravity = Gravity.CENTER; letterSpacing = 0.3f }
+        val kodText = text("", 52f, Sklo.pb("#3CFF6E"), tucne = true).apply { gravity = Gravity.CENTER; letterSpacing = 0.3f }
         obsah.addView(kodText, odsazeni(top = 14))
         val odpocet = text("", 16f, TEXT2).apply { gravity = Gravity.CENTER }
         obsah.addView(odpocet)
@@ -1442,7 +1442,7 @@ class MainActivity : Activity() {
      */
     private fun upozorneniPredPrihlasenim(xbox: Boolean = false) {
         val obsah = svisle().apply { setPadding(dp(28), dp(22), dp(28), dp(6)) }
-        obsah.addView(text(t("upozorneniNadpis"), 26f, Color.parseColor("#FFC24B"), tucne = true))
+        obsah.addView(text(t("upozorneniNadpis"), 26f, Sklo.pb("#FFC24B"), tucne = true))
         obsah.addView(text(if (xbox) t("upozorneniText").replace("PS ", "Xbox ") else t("upozorneniText"), 21f, Color.WHITE), odsazeni(top = 12))
         android.app.AlertDialog.Builder(this)
             .setView(obsah)
@@ -1468,7 +1468,7 @@ class MainActivity : Activity() {
         sloupec.addView(text(t("pripojitKonzoli"), 28f, Color.WHITE, tucne = true), odsazeni(bottom = 16))
         if (telefon && !TvProfily(this).platforma.jenZobrazovac) {
             val kTv = karta()
-            kTv.addView(text(t("maTvNadpis"), 18f, Color.parseColor("#FFC24B"), tucne = true))
+            kTv.addView(text(t("maTvNadpis"), 18f, Sklo.pb("#FFC24B"), tucne = true))
             kTv.addView(text(t("maTv"), 16f, Color.WHITE), odsazeni(top = 6))
             kTv.addView(tlacitkoZelene(t("prevzitZTv")) { prevzitSparovaniZTv() }, odsazeni(top = 10))
             // bez televize → sjet rovnou k přihlášení pod tímhle rámečkem
@@ -1482,7 +1482,7 @@ class MainActivity : Activity() {
 
         // 0) než začneš – je potřeba druhý účet na PS5
         val k0 = karta()
-        k0.addView(text(t("predemNadpis"), 20f, Color.parseColor("#FFC24B"), tucne = true))
+        k0.addView(text(t("predemNadpis"), 20f, Sklo.pb("#FFC24B"), tucne = true))
         k0.addView(text(t(if (telefon) "predemTelefon" else "predem"), 17f, Color.WHITE), odsazeni(top = 6))
         sloupec.addView(k0, odsazeni(bottom = 12))
 
@@ -1494,7 +1494,7 @@ class MainActivity : Activity() {
         val overuji = prihlaseni?.stav == PsnPokus.Stav.OVERUJE
         val chybaPsn = prihlaseni?.takeIf { it.stav == PsnPokus.Stav.CHYBA }?.popisChyby(jazyk)
         val ucetStav = text(if (overuji) t("psnOveruji") else chybaPsn ?: if (maUcet) t("ucetOk") else t("nejdrivUcet"),
-            17f, if (chybaPsn != null) Color.parseColor("#FF8A8A") else if (maUcet && !overuji) Color.parseColor("#7DFF9A") else TEXT2)
+            17f, if (chybaPsn != null) Sklo.pb("#FF8A8A") else if (maUcet && !overuji) Sklo.pb("#7DFF9A") else TEXT2)
         k1.addView(ucetStav, odsazeni(top = 6))
         k1.addView(tlacitkoCervene(if (maUcet) t("zmenitUcet") else t("prihlasit")) { ukazPsnTelefonem() }, obal(top = 8))
         sloupec.addView(k1, odsazeni(bottom = 12))
@@ -1512,7 +1512,7 @@ class MainActivity : Activity() {
                     val ps = seznam.firstOrNull { it.typ == "PS5" } ?: seznam.firstOrNull()
                     nalezenaIp = ps?.ip
                     hledaniStav.text = if (ps != null) "✔ ${t("nalezena")}: ${ps.jmeno} (${ps.ip})" else "✘ ${t("nenalezena")}"
-                    hledaniStav.setTextColor(if (ps != null) Color.parseColor("#7DFF9A") else Color.parseColor("#FF8A8A"))
+                    hledaniStav.setTextColor(if (ps != null) Sklo.pb("#7DFF9A") else Sklo.pb("#FF8A8A"))
                 }
             }.start()
         }
@@ -1532,7 +1532,7 @@ class MainActivity : Activity() {
             inputType = InputType.TYPE_CLASS_NUMBER
             imeOptions = EditorInfo.IME_ACTION_DONE
             setSingleLine()
-            background = vyber(Color.parseColor("#26262E"), CERVENA)
+            background = vyber(Sklo.pb("#26262E"), CERVENA)
             setPadding(dp(18), dp(10), dp(18), dp(10))
         }
         k3.addView(pin, LinearLayout.LayoutParams(dp(320), ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
@@ -1661,7 +1661,7 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(dp(330), dp(330)).apply { rightMargin = dp(30) })
             val popis = svisle()
             popis.addView(text(t("qrPopis"), 19f, Color.WHITE))
-            popis.addView(text(adresa, 22f, Color.parseColor("#7DFF9A"), tucne = true), odsazeni(top = 12))
+            popis.addView(text(adresa, 22f, Sklo.pb("#7DFF9A"), tucne = true), odsazeni(top = 12))
             radek.addView(popis, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             k.addView(radek)
         }
@@ -1690,7 +1690,7 @@ class MainActivity : Activity() {
         sloupec.addView(text(t("xboxNadpis"), 28f, Color.WHITE, tucne = true), odsazeni(bottom = 16))
         if (telefon && !TvProfily(this).platforma.jenZobrazovac) {
             val kTv = karta()
-            kTv.addView(text(t("maTvNadpis"), 18f, Color.parseColor("#FFC24B"), tucne = true))
+            kTv.addView(text(t("maTvNadpis"), 18f, Sklo.pb("#FFC24B"), tucne = true))
             kTv.addView(text(t("maTv"), 16f, Color.WHITE), odsazeni(top = 6))
             kTv.addView(tlacitkoZelene(t("prevzitZTv")) { prevzitSparovaniZTv() }, odsazeni(top = 10))
             // bez televize → sjet rovnou k přihlášení pod tímhle rámečkem
@@ -1704,7 +1704,7 @@ class MainActivity : Activity() {
 
         // 0) než začneš – nastavení na Xboxu
         val k0 = karta()
-        k0.addView(text(t("predemNadpis"), 20f, Color.parseColor("#FFC24B"), tucne = true))
+        k0.addView(text(t("predemNadpis"), 20f, Sklo.pb("#FFC24B"), tucne = true))
         k0.addView(text(t("xboxPredem"), 17f, Color.WHITE), odsazeni(top = 6))
         sloupec.addView(k0, odsazeni(bottom = 12))
 
@@ -1713,7 +1713,7 @@ class MainActivity : Activity() {
         val k1 = karta()
         k1.addView(text(t("xboxKrok1"), 18f, Color.WHITE))
         val jmeno = XboxUcet.jmeno(this)
-        k1.addView(text(if (prihlasen) t("xboxUcetOk") + (if (jmeno.isNotEmpty()) " ($jmeno)" else "") else "", 17f, Color.parseColor("#7DFF9A")), odsazeni(top = 6))
+        k1.addView(text(if (prihlasen) t("xboxUcetOk") + (if (jmeno.isNotEmpty()) " ($jmeno)" else "") else "", 17f, Sklo.pb("#7DFF9A")), odsazeni(top = 6))
         k1.addView(tlacitkoCervene(if (prihlasen) t("zmenitUcet") else t("prihlasit")) {
             XboxUcet.odhlas(this); ukazXboxKod()
         }, obal(top = 8))
@@ -1739,7 +1739,7 @@ class MainActivity : Activity() {
                         seznam.isFailure -> "✘ " + (seznam.exceptionOrNull()?.message ?: "")
                         else -> "✘ ${t("xboxNenalezen")}"
                     }
-                    hledaniStav.setTextColor(if (x != null) Color.parseColor("#7DFF9A") else Color.parseColor("#FF8A8A"))
+                    hledaniStav.setTextColor(if (x != null) Sklo.pb("#7DFF9A") else Sklo.pb("#FF8A8A"))
                 }
             }.start()
         }
@@ -1765,12 +1765,12 @@ class MainActivity : Activity() {
                             pripojStav.text = st
                             if (st.startsWith("✔")) {
                                 hotovo = true
-                                pripojStav.setTextColor(Color.parseColor("#7DFF9A"))
+                                pripojStav.setTextColor(Sklo.pb("#7DFF9A"))
                                 XboxUcet.ulozKonzoli(this, x.id, x.jmeno)
                                 xboxRelace?.zastav(); xboxRelace = null
                                 ui.postDelayed({ if (obrazovka == "xbox") ukazHlavni() }, 1500)
                             } else if (st.startsWith("✘")) {
-                                pripojStav.setTextColor(Color.parseColor("#FF8A8A"))
+                                pripojStav.setTextColor(Sklo.pb("#FF8A8A"))
                                 xboxRelace = null
                             }
                         }
@@ -1810,7 +1810,7 @@ class MainActivity : Activity() {
                 val kd = kod.getOrNull()
                 if (kd == null) { stav.text = "✘ " + (kod.exceptionOrNull()?.message ?: ""); return@runOnUiThread }
                 k.removeAllViews()
-                val velkyKod = text(kd.uzivatelskyKod, 44f, Color.parseColor("#7DFF9A"), tucne = true).apply {
+                val velkyKod = text(kd.uzivatelskyKod, 44f, Sklo.pb("#7DFF9A"), tucne = true).apply {
                     letterSpacing = 0.15f
                 }
                 if (telefon) {
@@ -1836,7 +1836,7 @@ class MainActivity : Activity() {
                     k.addView(radek)
                 }
                 // přihlášení „klíčem“ (passkey) v prohlížeči telefonu často nejde → poradit jinou cestu
-                k.addView(text(t("xboxKodTip"), 16f, Color.parseColor("#FFC24B")).apply { setLineSpacing(0f, 1.2f) }, odsazeni(top = 12))
+                k.addView(text(t("xboxKodTip"), 16f, Sklo.pb("#FFC24B")).apply { setLineSpacing(0f, 1.2f) }, odsazeni(top = 12))
                 k.addView(text(t("qrCekam"), 17f, TEXT2), odsazeni(top = 10))
                 Thread {
                     val ok = XboxUcet.cekejNaPrihlaseni(this, kd) { obrazovka != "xboxkod" || isFinishing }
@@ -1980,7 +1980,7 @@ class MainActivity : Activity() {
         val pill = vodorovne().apply {
             isFocusable = true
             isClickable = true
-            background = vyber(Color.parseColor("#2A2B36"), radius = 999f)
+            background = vyber(Sklo.pb("#2A2B36"), radius = 999f)
             setPadding(dp(3), dp(3), dp(3), dp(3))
             addView(anoTxt, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             addView(neTxt, ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)

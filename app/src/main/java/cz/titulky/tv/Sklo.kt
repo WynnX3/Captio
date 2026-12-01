@@ -15,6 +15,19 @@ import android.view.ViewOutlineProvider
 object Sklo {
     val zapnuto: Boolean get() = BuildConfig.CAPTIO
 
+    /** Jediná zvýrazňovací barva Captio (z ikony): modrá. Zelená a červená zůstávají jen pro stav a Zastavit. */
+    val AKCENT: Int = Color.parseColor("#3D8BFF")
+    val AKCENT_SVETLA: Int = Color.parseColor("#8CC4FF")
+
+    // původní žluté a zelené zvýraznění → sjednoceno do modré / azurové
+    private val MAPA = mapOf(
+        "#FFC24B" to "#9AD7FF", "#FFD54A" to "#9AD7FF", "#FFC800" to "#9AD7FF", "#FFD400" to "#7FD3FF",
+        "#14A23C" to "#2D7DFF", "#1E1A0C" to "#0C1530", "#5A4F22" to "#2B4A80"
+    )
+
+    /** Barva z textu; ve verzi Captio se nahradí paletou Captio. */
+    fun pb(hex: String): Int = Color.parseColor(if (zapnuto) (MAPA[hex.uppercase()] ?: hex) else hex)
+
     /** Pozadí obrazovky: tmavě modrý přechod, vlevo dole fialová záře. */
     fun pozadi(v: View): Drawable {
         val dm = v.resources.displayMetrics
