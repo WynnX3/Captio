@@ -132,7 +132,7 @@ class MainActivity : Activity() {
         val koren = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.BLACK)
+            pozadiObrazovky(Color.BLACK)
             addView(drazka, LinearLayout.LayoutParams(dp(340), dp(10)).apply { topMargin = dp(36) })
         }
         setContentView(koren)
@@ -344,7 +344,17 @@ class MainActivity : Activity() {
             background = vyber(Color.TRANSPARENT, radius = 18f)
             setPadding(dp(8), dp(6), dp(8), dp(6))
             // obrázkové logo odstraněno; zůstává jen malý název (klepnutí = Záznam / diagnostika)
-            addView(text("PlayCaptionAI", pismo(18f, 22f), Color.WHITE, tucne = true))
+            if (Sklo.zapnuto) {
+                // Captio: banner s názvem nahoře (klepnutí = Záznam)
+                addView(ImageView(this@MainActivity).apply {
+                    setImageResource(R.drawable.captio_banner)
+                    adjustViewBounds = true
+                    scaleType = ImageView.ScaleType.FIT_CENTER
+                    Sklo.zaoblit(this, dp(18).toFloat())
+                }, FrameLayout.LayoutParams(dp(if (telefon) 210 else 300), ViewGroup.LayoutParams.WRAP_CONTENT))
+            } else {
+                addView(text("PlayCaptionAI", pismo(18f, 22f), Color.WHITE, tucne = true))
+            }
             setOnClickListener { Zaznam.ukaz(this@MainActivity) }
             setOnLongClickListener { Zaznam.ukaz(this@MainActivity, sVyvojem = true); true }
         }
@@ -1947,7 +1957,15 @@ class MainActivity : Activity() {
     private fun zaobleni(barva: Int, radius: Float = 16f, ramecek: Int? = null) = GradientDrawable().apply {
         setColor(barva)
         cornerRadius = if (radius >= 999f) 999f * resources.displayMetrics.density else radius * resources.displayMetrics.density
-        if (ramecek != null) setStroke(dp(3), ramecek)
+        if (Sklo.zapnuto) Sklo.naSklo(this, barva, this@MainActivity.resources.displayMetrics.density, ramecek)
+        else if (ramecek != null) setStroke(dp(3), ramecek)
+    }
+
+    /** Pozadí celé obrazovky: ve verzi Captio skleněný přechod, jinak plná barva. */
+    private fun View.pozadiObrazovky(barva: Int, pruhledne: Boolean = false) {
+        if (Sklo.zapnuto) {
+            if (pruhledne) setBackgroundColor(Color.TRANSPARENT) else background = Sklo.pozadi(this)
+        } else setBackgroundColor(barva)
     }
 
     /** Pozadí, které při výběru ovladačem dostane výrazný rámeček. */
@@ -2040,7 +2058,7 @@ class MainActivity : Activity() {
 
     private fun nastavObsah(obsah: View, sirka: Int = ViewGroup.LayoutParams.WRAP_CONTENT) {
         val ram = FrameLayout(this).apply {
-            setBackgroundColor(CERNA)
+            pozadiObrazovky(CERNA, pruhledne = true)
             clipToPadding = false // značka BETA sedí v okraji
             if (telefon) setPadding(dp(20), dp(28), dp(20), dp(28)) else setPadding(dp(56), dp(36), dp(56), dp(36))
             addView(obsah, FrameLayout.LayoutParams(sirka, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
@@ -2049,7 +2067,7 @@ class MainActivity : Activity() {
             })
         }
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(CERNA)
+            pozadiObrazovky(CERNA)
             isFillViewport = true
             addView(ram)
         })

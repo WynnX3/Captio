@@ -21,8 +21,14 @@ android {
     defaultConfig {
         // Druhá, samostatná verze vedle hlavní: sestavení s -PidSuffix=.tablet -PappLabel="PlayCaptionAI Tablet"
         // (má vlastní ID, nastavení i oprávnění, takže se instaluje vedle původní aplikace)
-        applicationId = "cz.titulky.tv.fuki" + ((project.findProperty("idSuffix") as String?) ?: "")
+        val idSuffix = (project.findProperty("idSuffix") as String?) ?: ""
+        val captio = idSuffix == ".tablet"
+        applicationId = "cz.titulky.tv.fuki" + idSuffix
         manifestPlaceholders["appLabel"] = (project.findProperty("appLabel") as String?) ?: "@string/app_name"
+        // verze Captio: vlastní ikona a banner pro televizi a skleněný vzhled
+        manifestPlaceholders["appIcon"] = if (captio) "@drawable/captio_ikona" else "@drawable/gamelingo_ikona"
+        manifestPlaceholders["appBanner"] = if (captio) "@drawable/captio_tv_banner" else "@drawable/gamelingo_banner"
+        buildConfigField("boolean", "CAPTIO", captio.toString())
         minSdk = 26
         targetSdk = 34
         // [Fuki] versionCode = 100 + číslo verze Fuki (každá nová verze musí mít vyšší číslo kvůli aktualizacím)

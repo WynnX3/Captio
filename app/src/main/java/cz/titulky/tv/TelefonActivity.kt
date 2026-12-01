@@ -298,7 +298,8 @@ class TelefonActivity : Activity() {
 
     private fun zaobleni(barva: Int) = GradientDrawable().apply {
         setColor(barva)
-        cornerRadius = 999f * resources.displayMetrics.density
+        cornerRadius = 999f * this@TelefonActivity.resources.displayMetrics.density
+        if (Sklo.zapnuto) Sklo.naSklo(this, barva, this@TelefonActivity.resources.displayMetrics.density, null)
     }
 
     // ---------------------------------------------------------------- poloha titulků na televizi
@@ -941,14 +942,25 @@ class TelefonActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(14), dp(10), dp(14), dp(4))
             addView(ImageView(this@TelefonActivity).apply {
-                setImageResource(R.drawable.logo)
+                setImageResource(if (Sklo.zapnuto) R.drawable.captio_banner else R.drawable.logo)
                 adjustViewBounds = true
+                if (Sklo.zapnuto) Sklo.zaoblit(this, dp(12).toFloat())
                 // podržet logo → záznam (pro hledání chyb)
                 setOnLongClickListener { Zaznam.ukaz(this@TelefonActivity); true }
-            }, LinearLayout.LayoutParams(dp(84), ViewGroup.LayoutParams.WRAP_CONTENT))
+            }, LinearLayout.LayoutParams(dp(if (Sklo.zapnuto) 140 else 84), ViewGroup.LayoutParams.WRAP_CONTENT))
             // mezera – tlačítka doprava
             addView(View(this@TelefonActivity), LinearLayout.LayoutParams(0, 1, 1f))
             addView(tvTlacitko, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(10) })
+            // Záznam jde otevřít i za chodu (když se čtou titulky); na úzkém telefonu jen ikona
+            addView(TextView(this@TelefonActivity).apply {
+                text = if (resources.configuration.screenWidthDp >= 500) "📋 Záznam" else "📋"
+                textSize = 14f
+                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(Color.WHITE)
+                background = zaobleni(Color.parseColor("#333338"))
+                setPadding(dp(14), dp(7), dp(14), dp(7))
+                setOnClickListener { Zaznam.ukaz(this@TelefonActivity) }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(10) })
             addView(zastavit)
         }
 
@@ -1062,7 +1074,7 @@ class TelefonActivity : Activity() {
 
         val koren = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.BLACK)
+            if (Sklo.zapnuto) background = Sklo.pozadi(this) else setBackgroundColor(Color.BLACK)
             addView(horni, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             obalTitulku = FrameLayout(this@TelefonActivity).apply {
                 addView(titulek, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
@@ -1122,7 +1134,10 @@ class TelefonActivity : Activity() {
             if (!::sloupce.isInitialized) {
                 levySloupec = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                 levyPosuv = android.widget.ScrollView(this).apply { addView(levySloupec) }
-                sloupce = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setBackgroundColor(Color.BLACK) }
+                sloupce = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    if (Sklo.zapnuto) background = Sklo.pozadi(this) else setBackgroundColor(Color.BLACK)
+                }
             }
             levySloupec.removeAllViews()
             sloupce.removeAllViews()
