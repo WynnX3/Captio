@@ -65,11 +65,11 @@ object LadeniSnimku {
                 val hodnoty = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, jmeno)
                     put(MediaStore.Images.Media.MIME_TYPE, "image/png")
-                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/PlayCaptionAI")
+                    put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Captio")
                 }
                 val uri = ctx.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, hodnoty)!!
                 ctx.contentResolver.openOutputStream(uri)!!.use { obraz.compress(Bitmap.CompressFormat.PNG, 100, it) }
-                kam = "Galerie → PlayCaptionAI"
+                kam = "Galerie → Captio"
             } else {
                 val slozka = ctx.getExternalFilesDir("ladeni") ?: File(ctx.filesDir, "ladeni")
                 slozka.mkdirs()
