@@ -124,36 +124,8 @@ class MainActivity : Activity() {
 
     // ------------------------------------------------------------------ úvod
 
-    private fun ukazUvod() {
-        obrazovka = "uvod"
-        val bar = View(this).apply { setBackgroundColor(CERVENA) }
-        val drazka = FrameLayout(this).apply {
-            background = zaobleni(Sklo.pb("#26262E"), 999f)
-            addView(bar, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT))
-        }
-        val koren = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            pozadiObrazovky(Color.BLACK)
-            addView(drazka, LinearLayout.LayoutParams(dp(340), dp(10)).apply { topMargin = dp(36) })
-        }
-        setContentView(koren)
-        // animace načítání ~1,6 s
-        val start = System.currentTimeMillis()
-        val krok = object : Runnable {
-            override fun run() {
-                if (obrazovka != "uvod") return
-                val podil = ((System.currentTimeMillis() - start) / 1600f).coerceAtMost(1f)
-                bar.layoutParams = bar.layoutParams.apply { width = (drazka.width * podil).toInt() }
-                bar.requestLayout()
-                if (podil < 1f) ui.postDelayed(this, 30)
-                // poprvé: nejdřív výběr jazyka, uvítání až potom (ve zvoleném jazyce)
-                else if (nast.jazyk == null) ukazJazyk()
-                else pokracuj()
-            }
-        }
-        ui.post(krok)
-    }
+    /** Úvodní načítací pruh je odstraněn – rovnou jazyk (poprvé) nebo hlavní obrazovka. */
+    private fun ukazUvod() { pokracuj() }
 
     private fun pokracuj() { if (nast.jazyk == null) ukazJazyk() else ukazHlavni() }
 
