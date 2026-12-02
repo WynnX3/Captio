@@ -43,6 +43,8 @@ class MainActivity : Activity() {
     private var obrazovka = ""
     /** Na telefonu: vše pod sebou a překlad na bílé obrazovce (TelefonActivity). */
     private val telefon by lazy { Rezim.jeTelefon(this) }
+    private val tablet get() = telefon && resources.configuration.smallestScreenWidthDp >= 600
+    private val naSirku get() = resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     private val sirkaObsahu get() = if (telefon) ViewGroup.LayoutParams.MATCH_PARENT else dp(900)
     private val jazyk get() = nast.jazykNeboCs
     private fun t(klic: String) = Texty.t(jazyk, klic)
@@ -424,7 +426,7 @@ class MainActivity : Activity() {
         }.also { stavObsah.addView(it, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { leftMargin = dp(12) }) }
         stavKarta.addView(stavObsah, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
         val stavRadek = vodorovne().apply { gravity = Gravity.CENTER_VERTICAL }
-        stavRadek.addView(stavKarta, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        stavRadek.addView(stavKarta, LinearLayout.LayoutParams(0, if (telefon) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         // obě konzole spárované a zapnuté → malé červené tlačítko na přepnutí (po najetí bílý rámeček)
         prepnoutBtn = tlacitko("", pismo(14f, 18f)) { prepniKonzoli() }.apply {
             typeface = Typeface.DEFAULT_BOLD
@@ -518,19 +520,28 @@ class MainActivity : Activity() {
         val obsah = svisle()
         if (telefon) {
             obsah.addView(logoRadek, odsazeni(bottom = 14))
-            obsah.addView(stavRadek, odsazeni(bottom = 20))
-            obsah.addView(sekce(t("hlTel1")))
-            obsah.addView(konzole, odsazeni(bottom = 20))
-            obsah.addView(sekce(t("hlTel2")))
-            obsah.addView(jazykKarta, odsazeni(bottom = 20))
-            obsah.addView(sekce(t("hlTel3")))
-            obsah.addView(kartaVystupuTv(), odsazeni(bottom = 20))
-            obsah.addView(sekce(t("hlTel4")))
-            obsah.addView(co, odsazeni(bottom = 22))
-            obsah.addView(text(t("hratZmackni"), 19f, ZLUTA, tucne = true).apply { gravity = Gravity.CENTER }, odsazeni(bottom = 8))
-            obsah.addView(tlacitkoCervene(t("hratBtn")) {
+            // tablet: na šířku dva sloupce, na výšku jeden užší sloupec uprostřed; telefon: vše pod sebou
+            val levy = if (tablet && naSirku) svisle() else obsah
+            val pravy = if (tablet && naSirku) svisle() else obsah
+            levy.addView(stavRadek, odsazeni(bottom = 20))
+            levy.addView(sekce(t("hlTel1")))
+            levy.addView(konzole, odsazeni(bottom = 20))
+            levy.addView(sekce(t("hlTel2")))
+            levy.addView(jazykKarta, odsazeni(bottom = 20))
+            pravy.addView(sekce(t("hlTel3")))
+            pravy.addView(kartaVystupuTv(), odsazeni(bottom = 20))
+            pravy.addView(sekce(t("hlTel4")))
+            pravy.addView(co, odsazeni(bottom = 22))
+            pravy.addView(text(t("hratZmackni"), 19f, ZLUTA, tucne = true).apply { gravity = Gravity.CENTER }, odsazeni(bottom = 8))
+            pravy.addView(tlacitkoCervene(t("hratBtn")) {
                 if (nejakaKonzole) startActivity(Intent(this, TelefonActivity::class.java)) else ukazPripojeni()
             }.apply { textSize = 28f * SKALA; setPadding(dp(28), dp(18), dp(28), dp(18)) })
+            if (tablet && naSirku) {
+                val dva = vodorovne().apply { gravity = Gravity.TOP }
+                dva.addView(levy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(14) })
+                dva.addView(pravy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(14) })
+                obsah.addView(dva)
+            }
             obsah.addView(tip, odsazeni(top = 16))
             obsah.addView(zasluhy, odsazeni(top = 10))
             obnovTvKartu()
@@ -584,7 +595,7 @@ class MainActivity : Activity() {
             obsah.addView(tip, odsazeni(top = 26))
             obsah.addView(zasluhy, odsazeni(top = 8))
         }
-        nastavObsah(obsah, sirka = ViewGroup.LayoutParams.MATCH_PARENT)
+        nastavObsah(obsah, sirka = if (tablet && !naSirku) minOf(dp(640), resources.displayMetrics.widthPixels - dp(40)) else ViewGroup.LayoutParams.MATCH_PARENT)
 
         // automaticky spustit, když je vše připravené a uživatel překlad nevypnul
         if (!telefon && !PrijemService.bezi && nejakaKonzole && Settings.canDrawOverlays(this) && AutoStart.jeZapnuto(this) && !RemotePlayService.aktivni) {
@@ -2013,6 +2024,12 @@ class MainActivity : Activity() {
             isFillViewport = true
             addView(ram)
         })
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // tablet: po otočení znovu složit hlavní obrazovku (sloupce / jeden sloupec)
+        if (tablet && obrazovka == "hlavni" && !isFinishing) ukazHlavni()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {

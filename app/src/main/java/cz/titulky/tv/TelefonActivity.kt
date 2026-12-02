@@ -88,7 +88,7 @@ class TelefonActivity : Activity() {
         postav()
         slozRozlozeni()
         // spuštěno rovnou na šířku (jen telefon) → hned černá obrazovka s titulky
-        prepniSirku(resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
+        prepniSirku(!jeTablet && resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
             Propojeni.Vysilac.cilIp == null)
         // spustit spojení s PS5 (bez kreslení přes jiné aplikace)
         RemotePlayService.pozastaveno = false
@@ -1115,8 +1115,7 @@ class TelefonActivity : Activity() {
     // ---------------------------------------------------------------- tablet na šířku: dva sloupce
 
     private fun maRozdelit() = jeTablet &&
-        resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
-        Propojeni.Vysilac.cilIp != null
+        resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
 
     /**
      * Tablet na šířku a titulky jdou do televize: vlevo stav a ovládání, vpravo nastavení titulků
@@ -1172,7 +1171,7 @@ class TelefonActivity : Activity() {
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         slozRozlozeni()
-        prepniSirku(newConfig.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
+        prepniSirku(!jeTablet && newConfig.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
             Propojeni.Vysilac.cilIp == null)
     }
 
