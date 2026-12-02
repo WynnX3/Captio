@@ -1,6 +1,6 @@
 # PlayCaption – fork s funkcemi z TitulkyCZ_Fuki a opraveným přijímačem pro LG webOS 3.x
 
-> **Neoficiální fork (pokusy), větev `fuki-funkce`.** Základ je [PlayCaption](https://github.com/AdamRuzick4/PlayCaption-app) od Adama Růžičky (verze 0.22). Přidané funkce pocházejí z projektu [TitulkyCZ_Fuki](https://github.com/jfnukal/TitulkyCZ_Fuki) (jfnukal / Fuki, AGPLv3). Vyvíjeno s pomocí AI, bez oficiální podpory autorů.
+> **Neoficiální fork** Základ je [PlayCaption](https://github.com/AdamRuzick4/PlayCaption-app) od Adama Růžičky (verze 0.22). Přidané funkce pocházejí z projektu [TitulkyCZ_Fuki](https://github.com/jfnukal/TitulkyCZ_Fuki) (jfnukal / Fuki, AGPLv3). Vyvíjeno s pomocí AI, bez oficiální podpory autorů.
 
 Co fork přidává:
 
