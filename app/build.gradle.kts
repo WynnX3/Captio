@@ -26,7 +26,7 @@ android {
         applicationId = "cz.titulky.tv.fuki" + idSuffix
         manifestPlaceholders["appLabel"] = (project.findProperty("appLabel") as String?) ?: "@string/app_name"
         // verze Captio: vlastní ikona a banner pro televizi a skleněný vzhled
-        manifestPlaceholders["appIcon"] = if (captio) "@drawable/captio_ikona" else "@drawable/gamelingo_ikona"
+        manifestPlaceholders["appIcon"] = if (captio) "@drawable/captio_ikona_adaptivni" else "@drawable/gamelingo_ikona"
         manifestPlaceholders["appBanner"] = if (captio) "@drawable/captio_tv_banner" else "@drawable/gamelingo_banner"
         buildConfigField("boolean", "CAPTIO", captio.toString())
         minSdk = 26
