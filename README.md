@@ -2,7 +2,9 @@
 
 > **Neoficiální fork, větev `fuki-funkce`.** Základ je [PlayCaption](https://github.com/AdamRuzick4/PlayCaption-app) od Adama Růžičky. Přidané funkce pocházejí z projektu [TitulkyCZ_Fuki](https://github.com/jfnukal/TitulkyCZ_Fuki) (jfnukal / Fuki, AGPLv3). Vyvíjeno s pomocí AI, bez oficiální podpory autorů.
 > 
+
 **Jedná se o fanouškovský projekt vyvýjený pomocí Claude AI. Veškeré zásluhy patří autorovi projektu Adamovi Růžičkovi (https://github.com/AdamRuzick4) a jeho kolegům. Aplikace vznikla pro soukromé užití na android tabletu**
+
 
 ## Co fork přidává:
 
@@ -18,6 +20,8 @@
 - **Denní aktualizace drobných chyb a vylepšení**
   
   
+
+
 ## Licence původního projektu
 
 PlayCaption, Captio a TitulkyCZ_Fuki jsou šířeny pod licencí GNU AGPLv3 (viz soubor LICENSE), stejně jako Chiaki. Kdo kód použije a šíří, musí zveřejnit i svůj zdrojový kód pod stejnou licencí.
