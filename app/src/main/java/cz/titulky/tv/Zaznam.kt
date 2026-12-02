@@ -219,6 +219,10 @@ object Zaznam {
             pata.addView(posuvTlacitek, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         koren.addView(pata, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(12) })
+        koren.addView(TextView(a).apply {
+            this.text = Znacka.TEXT; textSize = 11f; setTextColor(seda)
+            android.text.util.Linkify.addLinks(this, android.text.util.Linkify.WEB_URLS)
+        }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = px(10) })
 
         dlg.setContentView(koren)
         // okno přes celou obrazovku (na tabletu se jinak mohlo zobrazit jen jako malé okno)

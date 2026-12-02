@@ -481,7 +481,9 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER
             setLineSpacing(0f, 1.3f)
         }
-        val zasluhy = text(t("zasluhy"), pismo(11f, 13f), TEXT2).apply {
+        val zasluhy = text(Znacka.TEXT, pismo(11.5f, 14f), TEXT2).apply {
+            android.text.util.Linkify.addLinks(this, android.text.util.Linkify.WEB_URLS)
+            setLinkTextColor(Sklo.AKCENT_SVETLA)
             gravity = Gravity.CENTER
             setLineSpacing(0f, 1.25f)
             alpha = 0.85f
@@ -514,7 +516,6 @@ class MainActivity : Activity() {
                 dva.addView(pravy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(14) })
                 obsah.addView(dva)
             }
-            obsah.addView(tip, odsazeni(top = 16))
             obsah.addView(zasluhy, odsazeni(top = 10))
             obnovTvKartu()
         } else {
@@ -564,8 +565,7 @@ class MainActivity : Activity() {
             obsah.addView(radekMrizky(podpora, hrat), odsazeni(top = 12))
             obsah.clipChildren = false
 
-            obsah.addView(tip, odsazeni(top = 26))
-            obsah.addView(zasluhy, odsazeni(top = 8))
+                obsah.addView(zasluhy, odsazeni(top = 8))
         }
         nastavObsah(obsah, sirka = if (tablet && !naSirku) minOf(dp(640), resources.displayMetrics.widthPixels - dp(40)) else ViewGroup.LayoutParams.MATCH_PARENT)
 

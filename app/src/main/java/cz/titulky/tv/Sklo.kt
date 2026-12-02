@@ -82,3 +82,11 @@ object Sklo {
         v.clipToOutline = true
     }
 }
+
+/** Povinné označení neoficiální sestavy (viz ZNACKA.md v původním projektu PlayCaption). */
+object Znacka {
+    const val TEXT = "Neoficiální sestava – vychází z PlayCaption © 2026 Adam Růžička: github.com/AdamRuzick4/PlayCaption-app. " +
+        "Soukromý fanouškovský projekt bez podpory autorů, vyvíjený s pomocí AI. " +
+        "Spojení s PS5 a přenos obrazu zajišťuje Chiaki / chiaki-ng (AGPLv3), spojení s Xboxem vychází z projektů xbox-xcloud-player (MIT), XStreaming (AGPLv3) a knihovny WebRTC. " +
+        "Přidané funkce vycházejí z TitulkyCZ_Fuki (AGPLv3). Licence AGPLv3."
+}
