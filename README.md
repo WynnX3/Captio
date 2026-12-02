@@ -2,7 +2,7 @@
 
 > **Neoficiální fork, větev `fuki-funkce`.** Základ je [PlayCaption](https://github.com/AdamRuzick4/PlayCaption-app) od Adama Růžičky. Přidané funkce pocházejí z projektu [TitulkyCZ_Fuki](https://github.com/jfnukal/TitulkyCZ_Fuki) (jfnukal / Fuki, AGPLv3). Vyvíjeno s pomocí AI, bez oficiální podpory autorů.
 > 
-Jedná se o fanouškovský projekt vyvýjený pomocí Claude AI. Veškeré zásluhy patří autorovi projektu Adamovi Růžičkovi (https://github.com/AdamRuzick4) a jeho kolegům. Aplikace vznikla pro soukromé užití na android tabletu
+**Jedná se o fanouškovský projekt vyvýjený pomocí Claude AI. Veškeré zásluhy patří autorovi projektu Adamovi Růžičkovi (https://github.com/AdamRuzick4) a jeho kolegům. Aplikace vznikla pro soukromé užití na android tabletu
 
 ## Co fork přidává:
 
@@ -11,8 +11,12 @@ Jedná se o fanouškovský projekt vyvýjený pomocí Claude AI. Veškeré zásl
 - **Režim Menu**, posuvník pozadí titulků, paměť překladů na disku, souběžný překlad (funkce z TitulkyCZ_Fuki, viz [ZMENY.md](ZMENY.md)).
 - **Přijímač pro LG webOS 3.x** (testováno na LG 55SJ800V, webOS 3.9.3): kompatibilita se starým Node.js a prohlížečem, hláška o překryvu po chvíli zmizí, v menu přijímače jde změnit pozadí titulků.
 - **Jiné ID aplikace** - takže jde nainstalovat vedle originálu
-- HUD upravený pro tablet
-- Jiná barevná baleta a ikona aplikace
+- **Rozložení upravené pro zobrazení na tabletu
+- **Jiná barevná paleta, ikona aplikace, banner a skleněný vzhled (Liquid Glass) + tlačítko Záznam za chodu
+- **Upraven čas čtení replik - rychlé repliky se ztrácely: čas upraven z 3s na 0,4s
+
+- **Denní aktualizace drobných chyb a vylepšení
+  
   
 ## Licence původního projektu
 
