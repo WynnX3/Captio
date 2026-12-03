@@ -495,22 +495,27 @@ class MainActivity : Activity() {
         if (telefon) {
             obsah.addView(logoRadek, odsazeni(bottom = 14))
             // tablet: na šířku dva sloupce, na výšku jeden užší sloupec uprostřed; telefon: vše pod sebou
-            val levy = if (tablet && naSirku) svisle() else obsah
-            val pravy = if (tablet && naSirku) svisle() else obsah
-            levy.addView(stavRadek, odsazeni(bottom = 20))
+            val dvaSloupce = tablet && naSirku
+            val levy = if (dvaSloupce) svisle() else obsah
+            val pravy = if (dvaSloupce) svisle() else obsah
+            if (dvaSloupce) {
+                // záhlaví: logo vlevo, stav připojení vedle něj (šetří výšku a je hned vidět)
+                logoRadek.addView(stavRadek, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(24) })
+            } else levy.addView(stavRadek, odsazeni(bottom = 20))
+            // vlevo příprava (1 konzole, 2 jazyk, 3 kde titulky), vpravo nastavení překladu (4) a Hrát
             levy.addView(sekce(t("hlTel1")))
             levy.addView(konzole, odsazeni(bottom = 20))
             levy.addView(sekce(t("hlTel2")))
             levy.addView(jazykKarta, odsazeni(bottom = 20))
-            pravy.addView(sekce(t("hlTel3")))
-            pravy.addView(kartaVystupuTv(), odsazeni(bottom = 20))
+            (if (dvaSloupce) levy else pravy).addView(sekce(t("hlTel3")))
+            (if (dvaSloupce) levy else pravy).addView(kartaVystupuTv(), odsazeni(bottom = 20))
             pravy.addView(sekce(t("hlTel4")))
             pravy.addView(co, odsazeni(bottom = 22))
             pravy.addView(text(t("hratZmackni"), 19f, ZLUTA, tucne = true).apply { gravity = Gravity.CENTER }, odsazeni(bottom = 8))
             pravy.addView(tlacitkoCervene(t("hratBtn")) {
                 if (nejakaKonzole) startActivity(Intent(this, TelefonActivity::class.java)) else ukazPripojeni()
             }.apply { textSize = 28f * SKALA; setPadding(dp(28), dp(18), dp(28), dp(18)) })
-            if (tablet && naSirku) {
+            if (dvaSloupce) {
                 val dva = vodorovne().apply { gravity = Gravity.TOP }
                 dva.addView(levy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { rightMargin = dp(14) })
                 dva.addView(pravy, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(14) })
