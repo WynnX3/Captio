@@ -287,7 +287,7 @@ class LgPruvodce(private val activity: Activity, private val vyhledej: () -> Uni
                     val stav = job.zkontroluj(ipOperace, heslo, prubeh)
                     val profiles = TvProfily(activity)
                     val old = profiles.najdi(stav.id)
-                    profiles.zapamatuj(stav.id, old?.jmeno ?: "LG PlayCaption · " + stav.id.removePrefix("lg-").uppercase(), ipOperace, TvPlatforma.WEBOS)
+                    profiles.zapamatuj(stav.id, old?.jmeno ?: "LG Captio · " + stav.id.removePrefix("lg-").uppercase(), ipOperace, TvPlatforma.WEBOS)
                     LgDevMode.obnov(activity, stav.id)
                     ui.post { if (dialog.isShowing && !activity.isDestroyed && instalator === job) {
                         bezi = false; prijimac = stav; overenaIp = ipOperace; vykresli()

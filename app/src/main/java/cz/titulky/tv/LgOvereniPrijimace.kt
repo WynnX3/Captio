@@ -28,7 +28,7 @@ internal class LgOvereniPrijimace {
         fun cil(kontrola: LgKontrola?, overenaIp: String, zadanaIp: String,
             profily: List<TvProfil>, posledniId: String?): Propojeni.Televize? {
             kontrola?.takeIf { overenaIp == zadanaIp }?.let { p ->
-                return if (p.verze == null) null else Propojeni.Televize(p.id, "LG PlayCaption", overenaIp, false)
+                return if (p.verze == null) null else Propojeni.Televize(p.id, "LG Captio", overenaIp, false)
             }
             val vhodne = profily.filter { it.platforma == TvPlatforma.WEBOS && (zadanaIp.isBlank() || it.ip == zadanaIp) }
             val p = vhodne.firstOrNull { it.id == posledniId } ?: vhodne.singleOrNull()
