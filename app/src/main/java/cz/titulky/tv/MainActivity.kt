@@ -367,7 +367,13 @@ class MainActivity : Activity() {
                 setOnClickListener { prepniPreklad() }
             }
         }
-        stavVypln = View(this).apply { setBackgroundColor(Sklo.pb("#4D22C55E")) }
+        // výplň nesmí roztahovat pruh: prostý View s MATCH_PARENT by v „AT_MOST“ prostoru (tablet, krátký obsah) zabral celou výšku
+        stavVypln = object : View(this) {
+            override fun onMeasure(w: Int, h: Int) {
+                val vyska = if (MeasureSpec.getMode(h) == MeasureSpec.EXACTLY) MeasureSpec.getSize(h) else 0
+                setMeasuredDimension(MeasureSpec.getSize(w), vyska)
+            }
+        }.apply { setBackgroundColor(Sklo.pb("#4D22C55E")) }
         stavKarta.addView(stavVypln, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT))
         val stavObsah = vodorovne().apply {
             gravity = Gravity.CENTER_VERTICAL
