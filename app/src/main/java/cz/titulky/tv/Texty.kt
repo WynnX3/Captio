@@ -9,8 +9,12 @@ object Texty {
 
     val JAZYKY = listOf(
         Jazyk("cs", "Čeština", "🇨🇿"),
-        Jazyk("sk", "Slovenčina", "🇸🇰")
-        // další jazyky (de, pl, fr, es, it) jsou v Captiu skryté; texty v nich zůstávají kvůli pořadí v tabulce níže (KODY)
+        Jazyk("sk", "Slovenčina", "🇸🇰"),
+        Jazyk("de", "Deutsch", "🇩🇪"),
+        Jazyk("pl", "Polski", "🇵🇱"),
+        Jazyk("fr", "Français", "🇫🇷"),
+        Jazyk("es", "Español", "🇪🇸"),
+        Jazyk("it", "Italiano", "🇮🇹")
     )
 
     private val KODY = listOf("cs", "sk", "de", "pl", "fr", "es", "it")
