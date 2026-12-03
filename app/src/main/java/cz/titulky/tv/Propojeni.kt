@@ -303,6 +303,9 @@ object Propojeni {
         }.apply { isDaemon = true }.start()
     }
 
+    internal fun primaOdpoved(casti: List<String>, nonce: String, ip: String, idTv: String, ipTv: String) =
+        ip == ipTv && casti.size == 5 && casti[0] == OHLASENI && casti[1] == idTv && casti[4] == nonce
+
     /** Broadcast zůstává pro Android TV i starší LG; známé LG navíc ověříme přímo. */
     internal fun hledejVSiti(doba: Long, ulozene: List<Televize>): List<Televize> {
         val nalez = LinkedHashMap<String, Televize>()
