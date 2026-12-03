@@ -578,7 +578,7 @@ class MainActivity : Activity() {
 
                 obsah.addView(zasluhy, odsazeni(top = 8))
         }
-        nastavObsah(obsah, sirka = if (tablet && !naSirku) minOf(dp(640), resources.displayMetrics.widthPixels - dp(40)) else ViewGroup.LayoutParams.MATCH_PARENT)
+        nastavObsah(obsah, sirka = ViewGroup.LayoutParams.MATCH_PARENT)
 
         // automaticky spustit, když je vše připravené a uživatel překlad nevypnul
         if (!telefon && !PrijemService.bezi && nejakaKonzole && Settings.canDrawOverlays(this) && AutoStart.jeZapnuto(this) && !RemotePlayService.aktivni) {
