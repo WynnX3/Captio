@@ -1121,10 +1121,11 @@ class TelefonActivity : Activity() {
      * Tablet na šířku a titulky jdou do televize: vlevo stav a ovládání, vpravo nastavení titulků
      * (ať se nemusí posouvat). Jinak je vše pod sebou jako dřív.
      */
-    private fun slozRozlozeni() {
+    private fun slozRozlozeni(znovu: Boolean = false) {
         if (!::korenSvisle.isInitialized || !::horniPanel.isInitialized) return
         val chci = maRozdelit()
-        if (chci == rozdeleno) return
+        // „znovu“ (jen pro dva sloupce): rozměry pohledů se mezitím přepsaly a ve sloupci by zůstaly nulové – složit znovu
+        if (chci == rozdeleno && !(znovu && chci)) return
         val doTv = Propojeni.Vysilac.cilIp != null
         val celaSirka = ViewGroup.LayoutParams.MATCH_PARENT
         val podleObsahu = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -1144,7 +1145,7 @@ class TelefonActivity : Activity() {
             levySloupec.addView(obalTitulku, LinearLayout.LayoutParams(celaSirka, podleObsahu))
             levySloupec.addView(napoveda, LinearLayout.LayoutParams(celaSirka, podleObsahu))
             levySloupec.addView(tip, LinearLayout.LayoutParams(celaSirka, podleObsahu))
-            sloupce.addView(levyPosuv, LinearLayout.LayoutParams(dp(400), celaSirka))
+            sloupce.addView(levyPosuv, LinearLayout.LayoutParams(minOf(dp(520), resources.displayMetrics.widthPixels * 48 / 100), celaSirka))
             sloupce.addView(posunUprav, LinearLayout.LayoutParams(0, celaSirka, 1f))
             setContentView(sloupce)
         } else {
@@ -1275,7 +1276,7 @@ class TelefonActivity : Activity() {
                     posunUprav.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 }
                 posunUprav.visibility = if (doTv) View.VISIBLE else View.GONE
-                slozRozlozeni()
+                slozRozlozeni(znovu = true)
                 if (doTv) Propojeni.Vysilac.nastavRozvrh(rozvrh.copyOf())
                 window.attributes = window.attributes.apply {
                     screenBrightness = if (doTv) 0.05f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
