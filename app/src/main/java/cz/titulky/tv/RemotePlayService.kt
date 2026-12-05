@@ -96,6 +96,7 @@ class RemotePlayService : Service() {
     /** [Fuki] AI překlad s kontextem hry (Gemini) – jen když je v local.properties klíč. */
     private val ai by lazy { AiPrekladac(this) { zapis(it) } }
     private var tabulkaHlaseno = false
+    private var prazdnaCteniPocet = 0
 
     private var prectenoPosledne = ""
     private val stabilitaTitulku = StabilitaTextu()
@@ -1235,6 +1236,16 @@ class RemotePlayService : Service() {
     /** Záznam, co aplikace četla a co s tím udělala → files/titulky.log (jen změny). */
     @Synchronized private fun zapis(radek: String) {
         if (radek.isBlank() || radek == posledniZapis) return
+        // prázdná čtení (4× za sekundu) by vytlačila všechno důležité → slouči je do jednoho řádku „×N“
+        val prazdneCteni = radek.startsWith("  [nic nepřečteno") || (radek.startsWith("[OCR #") && radek.contains(", řádků 0,"))
+        if (prazdneCteni) { prazdnaCteniPocet++; return }
+        if (prazdnaCteniPocet > 0) {
+            val n = prazdnaCteniPocet; prazdnaCteniPocet = 0
+            runCatching {
+                val cas0 = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US).format(java.util.Date())
+                File(filesDir, "titulky.log").appendText("$cas0 [nic nepřečteno ×${n / 2 + 1}]\n")
+            }
+        }
         posledniZapis = radek
         if (radek.startsWith("[PS5 ") || radek.startsWith("[obraz:")) android.util.Log.i("PlayCaptionDiag", radek)
         runCatching {
