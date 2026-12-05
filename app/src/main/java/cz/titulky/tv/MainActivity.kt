@@ -478,6 +478,8 @@ class MainActivity : Activity() {
             val tabulky = text(stavTabulek(), pismo(12f, 15f), TEXT2)
             tabulkyStav = tabulky
             r.addView(tabulky, odsazeni(top = 10))
+            r.addView(prepinac("Šetřit AI, když má hra tabulku", { Tabulka.setriAi(this) }, { Tabulka.nastavSetriAi(this, it) }, t("ano"), t("ne"),
+                "Hra s nahranou tabulkou: AI se nepoužije, zbytek přeloží Google. Ne = AI jede vždy."), odsazeni(top = 10))
             r.addView(tlacitkoSede(t("tabulkaNahrat")) { vyberTabulku() }, odsazeni(top = 8))
             co.addView(r)
         }

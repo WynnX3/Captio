@@ -95,6 +95,7 @@ class RemotePlayService : Service() {
     }
     /** [Fuki] AI překlad s kontextem hry (Gemini) – jen když je v local.properties klíč. */
     private val ai by lazy { AiPrekladac(this) { zapis(it) } }
+    private var tabulkaHlaseno = false
 
     private var prectenoPosledne = ""
     private val stabilitaTitulku = StabilitaTextu()
@@ -1339,7 +1340,10 @@ class RemotePlayService : Service() {
             Tabulka.preloz(Regex("^[A-Z][A-Za-z0-9 .'-]{1,24}:\\s*(.+)$").find(r)?.groupValues?.get(1) ?: r) != null
         }
         val zacatekAi = System.currentTimeMillis()
-        if (ai.zapnuto && !vseZTabulky) ai.preloz(cislo, repliky, cil) { lepsi ->
+        // volitelně (přepínač na hlavní obrazovce): hra s nahranou tabulkou → AI vůbec ne, zbytek přeloží Google
+        val tabulkaHry = Tabulka.setriAi(this) && Tabulka.maTabulkuHry()
+        if (tabulkaHry && !tabulkaHlaseno) { tabulkaHlaseno = true; zapis("[AI se nepoužívá – hra má nahranou tabulku, zbytek přeloží Google; jde vypnout na hlavní obrazovce]") }
+        if (ai.zapnuto && !vseZTabulky && !tabulkaHry) ai.preloz(cislo, repliky, cil) { lepsi ->
             stPreklad("ai", System.currentTimeMillis() - zacatekAi)
             ukazJestli(lepsi, dobry = true, zAi = true)
         }
