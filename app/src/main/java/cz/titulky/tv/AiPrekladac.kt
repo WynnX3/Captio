@@ -204,6 +204,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
                     nazevHry = nazev
                     runCatching { prefs(appContext).edit().putString(PREF_HRA, nazev).apply() }
                     log("[AI: hra = $nazev – profil připraven]")
+                    ui.post { runCatching { android.widget.Toast.makeText(appContext, "🎮 Poznána hra: $nazev", android.widget.Toast.LENGTH_LONG).show() } }
                     // [Fuki] tabulka hotových překladů jen pro tuhle hru
                     if (Tabulka.pocet > 0) {
                         val t = Tabulka.nastavHru(nazev)

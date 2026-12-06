@@ -1063,6 +1063,21 @@ class TelefonActivity : Activity() {
             obnovRezim()
             addView(rezimy, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(stavRadek, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            // název rozpoznané hry (obnovuje se každé 2 s)
+            val hraPopis = TextView(this@TelefonActivity).apply {
+                textSize = 14f; setTextColor(Color.WHITE)
+                setPadding(dp(16), 0, dp(16), dp(10)); visibility = View.GONE
+            }
+            val hraSmycka = object : Runnable {
+                override fun run() {
+                    val h = AiPrekladac.posledniHra(this@TelefonActivity)
+                    hraPopis.visibility = if (h.isBlank()) View.GONE else View.VISIBLE
+                    hraPopis.text = "🎮 Hra: $h"
+                    hraPopis.postDelayed(this, 2000)
+                }
+            }
+            hraPopis.post(hraSmycka)
+            addView(hraPopis, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         tip = TextView(this).apply {
             text = t("telefonTip")
