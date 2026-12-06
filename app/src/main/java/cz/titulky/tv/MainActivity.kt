@@ -90,6 +90,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        hraStav?.text = textHry()
         // telefon/tablet: když běží spojení s konzolí, nenechat displej zhasnout ani tady
         // (zhasnutý displej = za minutu konec spojení, Wi-Fi usne)
         if (Rezim.jeTelefon(this) && RemotePlayService.aktivni)
@@ -478,6 +479,17 @@ class MainActivity : Activity() {
             val tabulky = text(stavTabulek(), pismo(12f, 15f), TEXT2)
             tabulkyStav = tabulky
             r.addView(tabulky, odsazeni(top = 10))
+            // zapamatovaná hra + „Změnit hru“ (znovu se bude hledat z prvních replik)
+            val hraText = text(textHry(), pismo(14f, 17f), Color.WHITE)
+            hraStav = hraText
+            val hraRadek = vodorovne().apply { gravity = Gravity.CENTER_VERTICAL }
+            hraRadek.addView(hraText, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            hraRadek.addView(tlacitkoSede("Změnit hru") {
+                AiPrekladac.zmenitHru(this)
+                hraText.text = textHry()
+                android.widget.Toast.makeText(this, "Hra zapomenuta – po prvních replikách se zjistí znovu", android.widget.Toast.LENGTH_SHORT).show()
+            })
+            r.addView(hraRadek, odsazeni(top = 12))
             r.addView(prepinac("Šetřit AI, když má hra tabulku", { Tabulka.setriAi(this) }, { Tabulka.nastavSetriAi(this, it) }, t("ano"), t("ne"),
                 "Hra s nahranou tabulkou: AI se nepoužije, zbytek přeloží Google. Ne = AI jede vždy."), odsazeni(top = 10))
             r.addView(tlacitkoSede(t("tabulkaNahrat")) { vyberTabulku() }, odsazeni(top = 8))
@@ -693,7 +705,13 @@ class MainActivity : Activity() {
     private fun stavTabulek() =
         if (Tabulka.pocet > 0) t("tabulkyStav").replace("{n}", Tabulka.pocet.toString()) else t("tabulkyZadne")
 
+    private var hraStav: TextView? = null
+    private fun textHry(): String = AiPrekladac.posledniHra(this).let {
+        if (it.isBlank()) "🎮 Hra: zjistí se sama po prvních replikách" else "🎮 Hra: $it"
+    }
+
     private fun obnovAiATabulky() {
+        hraStav?.text = textHry()
         aiTlacitko?.text = textAi()
         tabulkyStav?.text = stavTabulek()
     }

@@ -42,6 +42,28 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
     @Volatile var nazevHry: String = ""
         private set
 
+    init {
+        // zapamatovaná hra z minula: profil i název hned, tabulka se zvolí po načtení tabulek
+        runCatching {
+            val nazev = prefs(appContext).getString(PREF_HRA, "").orEmpty()
+            val soubor = File(appContext.filesDir, "profil_hry.txt")
+            if (nazev.isNotBlank() && soubor.exists()) {
+                profil = soubor.readText(); nazevHry = nazev
+                Tabulka.nastavHru(nazev)
+                zapis("[AI: pamatuji si hru z minula = $nazev]")
+            }
+        }
+    }
+
+    /** Po „Změnit hru“: zapomenout profil a znovu hledat hru z prvních replik. */
+    private fun kontrolaResetu() {
+        if (!resetHry) return
+        resetHry = false
+        profil = ""; nazevHry = ""; pokusuOProfil = 0
+        synchronized(nasbirane) { nasbirane.clear() }
+        log("[AI: hra zapomenuta – po osmi replikách ji zkusím poznat znovu]")
+    }
+
     /** Nejnovější replika, o kterou se žádalo – starší, které čekají ve frontě, se přeskočí. */
     @Volatile private var nejnovejsi = 0L
 
@@ -92,6 +114,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
 
     /** Zapamatuje si, co se nakonec ukázalo (kontext pro další repliky). Stejné číslo = oprava. */
     fun zapamatuj(cislo: Long, repliky: List<String>, cesky: String) {
+        kontrolaResetu()
         val en = repliky.joinToString(" / ")
         synchronized(historie) {
             val posledni = historie.lastOrNull()
@@ -148,6 +171,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
 
     /** Po 8 replikách se zeptat na hru (s vyhledáváním Google). Když ji nepozná, zkusí to znovu později. */
     private fun zkusProfil(cil: String) {
+        kontrolaResetu()
         if (profil.isNotEmpty() || profilBezi || pokusuOProfil >= 3) return
         val repliky = synchronized(nasbirane) { nasbirane.toList() }
         if (repliky.size < 8 + pokusuOProfil * 15) return
@@ -178,6 +202,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
                 } else {
                     profil = odpoved
                     nazevHry = nazev
+                    runCatching { prefs(appContext).edit().putString(PREF_HRA, nazev).apply() }
                     log("[AI: hra = $nazev – profil připraven]")
                     // [Fuki] tabulka hotových překladů jen pro tuhle hru
                     if (Tabulka.pocet > 0) {
@@ -236,6 +261,17 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
     }
 
     companion object {
+        const val PREF_HRA = "aiHraNazev"
+        @Volatile private var resetHry = false
+        /** Název zapamatované hry (prázdný, dokud ji AI nepozná). */
+        fun posledniHra(c: Context): String = prefs(c).getString(PREF_HRA, "").orEmpty()
+        /** Tlačítko „Změnit hru“: smaže zapamatovanou hru, profil i výběr tabulky. */
+        fun zmenitHru(c: Context) {
+            prefs(c).edit().remove(PREF_HRA).apply()
+            runCatching { File(c.applicationContext.filesDir, "profil_hry.txt").delete() }
+            Tabulka.zrusHru()
+            resetHry = true
+        }
         const val PREF_KLIC = "aiKlic"
         const val PREF_ZAP = "aiZap"
         private fun prefs(c: Context) = c.getSharedPreferences("gamelingo", Context.MODE_PRIVATE)

@@ -84,6 +84,7 @@ object Tabulka {
                     zapis("[tabulky: " + indexy.joinToString { "${it.soubor} (${it.hra}, ${it.presne.size} vět)" } +
                         " – za ${System.currentTimeMillis() - zacatek} ms]")
                 nacteno = true
+                chtenaHra?.let { nastavHru(it) }
             } finally {
                 nacitaSe = false
                 runCatching { hotovo() }
@@ -126,7 +127,14 @@ object Tabulka {
      * AI poznala hru → používat jen tabulku té hry. Vrátí název vybrané tabulky,
      * nebo null (pro tuhle hru tabulka není → tabulky se nepoužijí vůbec).
      */
+    /** Hra, kterou chceme použít, jakmile se tabulky načtou (zapamatovaná z minula). */
+    @Volatile private var chtenaHra: String? = null
+
+    /** „Změnit hru“ → tabulky se zase hledají ve všech, dokud AI hru nepozná znovu. */
+    fun zrusHru() { chtenaHra = null; aktivni = null }
+
     fun nastavHru(nazev: String): String? {
+        chtenaHra = nazev
         if (indexy.isEmpty()) return null
         val n = norm(nazev)
         val shoda = indexy.filter { ix ->
