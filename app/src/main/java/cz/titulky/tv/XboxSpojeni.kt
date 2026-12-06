@@ -328,8 +328,6 @@ object XboxSpojeni {
                 .put("id", UUID.randomUUID().toString()).put("cv", "0").toString())
         }
 
-        @Volatile private var posledniTitleinfo = ""
-
         private fun zprava(kanal: String, data: ByteArray) {
             if (kanal != "message") return
             val j = runCatching { JSONObject(String(data)) }.getOrNull() ?: return
@@ -376,11 +374,6 @@ object XboxSpojeni {
                     val cil = j.optString("target")
                     // pro hledání chyb: co Xbox posílá (bez opakovaných titleinfo)
                     if (!cil.endsWith("titleinfo")) log("[Xbox] zpráva: $cil ${j.optString("content").take(120)}")
-                    // zjišťování názvu hry: co Xbox posílá o běžící hře (zapíše se jen při změně obsahu)
-                    if (cil.endsWith("titleinfo")) {
-                        val obsah = j.optString("content")
-                        if (obsah != posledniTitleinfo) { posledniTitleinfo = obsah; log("[Xbox] titleinfo: ${obsah.take(400)}") }
-                    }
                     if (cil.endsWith("serverInitiatedDisconnect")) {
                         val minut = if (zacatek > 0) (System.currentTimeMillis() - zacatek) / 60000.0 else 0.0
                         log("[Xbox] konzole ukončila spojení po ${"%.1f".format(minut)} min")
