@@ -49,6 +49,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
             val soubor = File(appContext.filesDir, "profil_hry.txt")
             if (nazev.isNotBlank() && soubor.exists()) {
                 profil = soubor.readText(); nazevHry = nazev
+                Prekladac.nastavHruProSlang(nazev)
                 Tabulka.nastavHru(nazev)
                 zapis("[AI: pamatuji si hru z minula = $nazev]")
             }
@@ -60,6 +61,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
         if (!resetHry) return
         resetHry = false
         profil = ""; nazevHry = ""; pokusuOProfil = 0
+        Prekladac.nastavHruProSlang("")
         synchronized(nasbirane) { nasbirane.clear() }
         log("[AI: hra zapomenuta – po osmi replikách ji zkusím poznat znovu]")
     }
@@ -202,6 +204,7 @@ class AiPrekladac(context: Context, private val zapis: (String) -> Unit) {
                 } else {
                     profil = odpoved
                     nazevHry = nazev
+                    Prekladac.nastavHruProSlang(nazev)
                     runCatching { prefs(appContext).edit().putString(PREF_HRA, nazev).apply() }
                     log("[AI: hra = $nazev – profil připraven]")
                     ui.post { runCatching { android.widget.Toast.makeText(appContext, "🎮 Poznána hra: $nazev", android.widget.Toast.LENGTH_LONG).show() } }

@@ -338,6 +338,25 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
             Regex("(?i)(?<![\\p{L}'])" + Regex.escape(z) + "(?![\\p{L}])") to na
         }
 
+        /** Floridský slang (podle PR #37 od fido166cz) – jen když AI pozná GTA; jinde by kazil běžné věty. */
+        private val SLANG_GTA = listOf(
+            "finna" to "going to", "fixna" to "going to", "tryna" to "trying to", "boutta" to "about to",
+            "'bout" to "about", "gon'" to "going to", "imma" to "I'm going to",
+            "aight" to "alright", "gotcha" to "got you",
+            "po-po" to "police", "popo" to "police",
+            "deadass" to "seriously", "lowkey" to "kind of", "hella" to "really", "bruh" to "bro",
+            "dawg" to "dude", "homie" to "buddy", "shawty" to "girl",
+            "trippin'" to "freaking out", "trippin" to "freaking out"
+        ).map { (z, na) ->
+            Regex("(?i)(?<![\\p{L}'])" + Regex.escape(z) + "(?![\\p{L}])") to na
+        }
+
+        /** Zapíná se podle názvu hry od AI (Grand Theft Auto / GTA). */
+        @Volatile var slangGta = false
+        fun nastavHruProSlang(nazev: String) {
+            slangGta = Regex("(?i)grand theft auto|\\bgta\\b").containsMatchIn(nazev)
+        }
+
         /**
          * Časté chyby čtení z obrazu (ozdobné písmo ve hrách) → správné slovo.
          * Velikost písmen se bere přesně (např. "Im" opravit, ale ne "im" uvnitř jiného textu).
@@ -368,6 +387,7 @@ class Prekladac(context: android.content.Context? = null, cilovy: String = "cs")
             t = t.replace(Regex("(?<=\\p{L})0|(?<![\\p{L}\\p{N}])0(?=\\p{L})"), "o")
             for ((r, na) in OCR) t = r.replace(t, na)
             for ((r, na) in SLANG) t = r.replace(t, na)
+            if (slangGta) for ((r, na) in SLANG_GTA) t = r.replace(t, na)
             // "huntin'", "nothin'" → "hunting", "nothing"
             t = t.replace(Regex("(?<=\\p{L}{2})in'(?![\\p{L}])"), "ing")
             return t
