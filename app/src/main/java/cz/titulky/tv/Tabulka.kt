@@ -34,7 +34,7 @@ object Tabulka {
     @Volatile private var aktivni: List<Index>? = null
 
     /** Hra má nahranou tabulku překladů (komunitní čeština) → AI netřeba (volitelné, viz [setriAi]). */
-    fun maTabulkuHry(): Boolean = aktivni != null
+    fun maTabulkuHry(): Boolean = aktivni?.isNotEmpty() == true
 
     /** Přepínač „Šetřit AI, když má hra tabulku“ (výchozí zapnuto; vypnutí vrací AI i u her s tabulkou). */
     fun setriAi(c: android.content.Context): Boolean = c.getSharedPreferences("gamelingo", android.content.Context.MODE_PRIVATE).getBoolean("aiSetriTabulka", true)
